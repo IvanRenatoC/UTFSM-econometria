@@ -72,15 +72,15 @@ print(data.frame(alpha, valor_p = p_ejemplo, rechazo = p_ejemplo &lt; alpha))</c
 print(0.008 &lt; c(0.01, 0.05, 0.10))</code></pre></details>
 </div></details></article><article class="slide" id="lamina-04"><details>
 <summary class="slide-head">Una cola o dos colas: cómo orientar la prueba<span>LÁMINA 04 · 3 min</span></summary>
-<div class="slide-body"><p>La pregunta de investigación fija la alternativa antes de mirar los datos. Si preguntas si la pendiente es menor que cero, la alternativa es β₁ &lt; 0 y buscas un estadístico muy negativo. Si preguntas si es mayor que cero, usas β₁ &gt; 0 y buscas un estadístico muy positivo. Si preguntas si es distinta de cero, usas β₁ ≠ 0 y consideras ambos extremos.</p><div style="overflow-x: auto"><table>
+<div class="slide-body"><p>En los tres casos usamos H₀: β₁ = 0. La pregunta de investigación fija la alternativa antes de mirar los datos. Si preguntas si la pendiente es menor que cero, la alternativa es β₁ &lt; 0 y buscas un estadístico muy negativo. Si preguntas si es mayor que cero, usas β₁ &gt; 0 y buscas un estadístico muy positivo. Si preguntas si es distinta de cero, usas β₁ ≠ 0 y consideras ambos extremos.</p><div style="overflow-x: auto"><table>
 <caption>Hipótesis y región de rechazo al 5% con la normal estándar</caption>
 <thead><tr><th scope="col">Prueba</th><th scope="col">H₀</th><th scope="col">H₁</th><th scope="col">Rechaza H₀ si…</th></tr></thead>
 <tbody>
-<tr><th scope="row">← Izquierda</th><td>β₁ ≥ 0</td><td>β₁ &lt; 0</td><td>z &lt; −1,645</td></tr>
-<tr><th scope="row">Derecha →</th><td>β₁ ≤ 0</td><td>β₁ &gt; 0</td><td>z &gt; 1,645</td></tr>
+<tr><th scope="row">← Izquierda</th><td>β₁ = 0</td><td>β₁ &lt; 0</td><td>z &lt; −1,645</td></tr>
+<tr><th scope="row">Derecha →</th><td>β₁ = 0</td><td>β₁ &gt; 0</td><td>z &gt; 1,645</td></tr>
 <tr><th scope="row">← Bilateral →</th><td>β₁ = 0</td><td>β₁ ≠ 0</td><td>z &lt; −1,960 o z &gt; 1,960</td></tr>
 </tbody></table></div>
-<p>En una cola va todo el 5%. En dos colas va el 2,5% en cada extremo. En las pruebas unilaterales, el umbral se calcula en la frontera β₁ = 0.</p><button class="copy" type="button">Copiar código</button><pre><code>alpha &lt;- 0.05
+<p>En una cola va todo el 5%. En dos colas va el 2,5% en cada extremo. En las tres pruebas calculamos el umbral bajo H₀: β₁ = 0.</p><button class="copy" type="button">Copiar código</button><pre><code>alpha &lt;- 0.05
 qnorm(alpha)          # Izquierda: rechaza si z es menor
 qnorm(1 - alpha)      # Derecha: rechaza si z es mayor
 qnorm(c(alpha / 2, 1 - alpha / 2))  # Bilateral: fuera del intervalo</code></pre><details class="solution"><summary>Salida de referencia de R</summary><pre>[1] -1.959964  1.959964</pre></details>
