@@ -18,8 +18,7 @@ b = 4
 c = a / b
 print(c)
 print(sqrt(100))
-print((120 - 100) / 2)</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>[1] 0.5
+print((120 - 100) / 2)</code></pre><details class="solution"><summary>Salida de referencia de R</summary><pre>[1] 0.5
 [1] 10
 [1] 10</pre></details>
 <h4>Tu turno</h4><p>Cambia a a 6. Antes de ejecutar, calcula mentalmente a / b. ¿Qué diferencia hay entre (120 - 100) / 2 y 120 - 100 / 2?</p>
@@ -43,8 +42,7 @@ gl &lt;- df.residual(completo)
 t_a &lt;- tabla[&quot;exper&quot;, &quot;t value&quot;]
 t_b &lt;- tabla[&quot;tenure&quot;, &quot;t value&quot;]
 p_a &lt;- tabla[&quot;exper&quot;, &quot;Pr(&gt;|t|)&quot;]
-p_b &lt;- tabla[&quot;tenure&quot;, &quot;Pr(&gt;|t|)&quot;]</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>Estimate Std. Error   t value     Pr(&gt;|t|)
+p_b &lt;- tabla[&quot;tenure&quot;, &quot;Pr(&gt;|t|)&quot;]</code></pre><details class="solution"><summary>Salida de referencia de R</summary><pre>Estimate Std. Error   t value     Pr(&gt;|t|)
 (Intercept) -2.87273482 0.72896429 -3.940844 9.224742e-05
 educ         0.59896507 0.05128355 11.679478 3.681353e-28
 exper        0.02233952 0.01205685  1.852849 6.446818e-02
@@ -61,8 +59,7 @@ print(abs(c(t_a, t_b)) &gt; qt(1 - 0.10 / 2, gl))</code></pre></details>
 <summary class="slide-head">¿Qué cambia al subir el nivel de significación?<span>LÁMINA 03 · 3 min</span></summary>
 <div class="slide-body"><p>El valor p se calcula con los datos y se mantiene fijo cuando cambias α. Tú eliges α antes de mirar los resultados. Subir α del 5% al 10% facilita rechazar H₀ y aumenta el riesgo permitido de rechazarla cuando es verdadera (error tipo I). Bajar α del 5% al 1% exige más evidencia para rechazar. Un valor p menor indica mayor incompatibilidad de los datos con H₀ bajo los supuestos de la prueba. Ni el valor p ni α indican la probabilidad de que H₀ sea verdadera.</p><button class="copy" type="button">Copiar código</button><pre><code>p_ejemplo &lt;- 0.07
 alpha &lt;- c(0.01, 0.05, 0.10)
-print(data.frame(alpha, valor_p = p_ejemplo, rechazo = p_ejemplo &lt; alpha))</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>alpha valor_p rechazo
+print(data.frame(alpha, valor_p = p_ejemplo, rechazo = p_ejemplo &lt; alpha))</code></pre><details class="solution"><summary>Salida de referencia de R</summary><pre>alpha valor_p rechazo
 1  0.01    0.07   FALSE
 2  0.05    0.07   FALSE
 3  0.10    0.07    TRUE</pre></details>
@@ -87,8 +84,7 @@ F_r2 &lt;- ((r2_c - r2_r) / q) / ((1 - r2_c) / gl)
 p_F &lt;- pf(F_scr, q, gl, lower.tail = FALSE)
 print(c(F_scr = F_scr, F_r2 = F_r2, gl1 = q, gl2 = gl,
         critico_1pct = qf(0.99, q, gl), valor_p = p_F))
-print(anova(restringido, completo))</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>F_scr         F_r2          gl1          gl2 critico_1pct      valor_p
+print(anova(restringido, completo))</code></pre><details class="solution"><summary>Salida de referencia de R</summary><pre>F_scr         F_r2          gl1          gl2 critico_1pct      valor_p
 5.330989e+01 5.330989e+01 2.000000e+00 5.220000e+02 4.646038e+00 8.564878e-22
 Analysis of Variance Table
 
@@ -112,29 +108,34 @@ print(c(F_global = F_global, critico_1pct = qf(0.99, k, gl)))
 print(summary(completo)$fstatistic)</code></pre></details>
 </div></details></article><article class="slide" id="lamina-05"><details>
 <summary class="slide-head">Consistencia y variable omitida con wage1<span>LÁMINA 05 · 6 min</span></summary>
-<div class="slide-body"><p>Toma repetidamente muestras con reemplazo de wage1. Compara la pendiente de educ en wage ~ educ y en wage ~ educ + exper. Cada modelo tiene su propia pendiente de referencia, calculada con toda la base. Observa cómo las estimaciones se concentran alrededor de referencias distintas al aumentar n. Es un ejercicio sobre la población empírica y proyecciones lineales.</p><button class="copy" type="button">Copiar código</button><pre><code>set.seed(77)
-pendientes &lt;- function(base) {
-  c(simple = unname(coef(lm(wage ~ educ, data = base))[&quot;educ&quot;]),
-    con_exper = unname(coef(lm(wage ~ educ + exper, data = base))[&quot;educ&quot;]))
-}
-referencia &lt;- pendientes(datos)
-print(referencia)
-tamanos &lt;- c(40, 160, 640)
-tabla_consistencia &lt;- do.call(rbind, lapply(tamanos, function(n) {
-  b &lt;- replicate(350, {
-    filas &lt;- sample.int(nrow(datos), n, replace = TRUE)
-    pendientes(datos[filas, ])
-  })
-  c(n = n, media_simple = mean(b[&quot;simple&quot;, ]), de_simple = sd(b[&quot;simple&quot;, ]),
-    media_con_exper = mean(b[&quot;con_exper&quot;, ]), de_con_exper = sd(b[&quot;con_exper&quot;, ]))
-}))
-print(round(tabla_consistencia, 4))</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>simple con_exper
+<div class="slide-body"><p>Toma repetidamente muestras con reemplazo de wage1. Compara la pendiente de educ en wage ~ educ y en wage ~ educ + exper. Cada modelo tiene su propia pendiente de referencia, calculada con toda la base. Observa cómo las estimaciones se concentran alrededor de referencias distintas al aumentar n. Es un ejercicio sobre la población empírica y proyecciones lineales. En clase, compara primero las columnas de la tabla: las medias indican alrededor de qué valor se concentran las pendientes y las desviaciones indican cuánto fluctúan.</p><h4>Resultados para comentar</h4><pre>simple con_exper
 0.5413593 0.6442721
-       n media_simple de_simple media_con_exper de_con_exper
-[1,]  40       0.5915    0.2511          0.6887       0.2588
-[2,] 160       0.5444    0.1229          0.6464       0.1268
-[3,] 640       0.5438    0.0569          0.6479       0.0583</pre></details>
+    n media_simple de_simple media_con_exper de_con_exper
+1  40       0.5915    0.2511          0.6887       0.2588
+2 160       0.5444    0.1229          0.6464       0.1268
+3 640       0.5438    0.0569          0.6479       0.0583</pre><details class="solution"><summary>Ver código del remuestreo</summary><button class="copy" type="button">Copiar código</button><pre><code>set.seed(77)
+simple &lt;- lm(wage ~ educ, data = datos)
+con_exper &lt;- lm(wage ~ educ + exper, data = datos)
+referencia &lt;- c(simple = coef(simple)[[&quot;educ&quot;]],
+                con_exper = coef(con_exper)[[&quot;educ&quot;]])
+print(referencia)
+
+tamanos &lt;- c(40, 160, 640)
+tabla_consistencia &lt;- data.frame(n = tamanos)
+
+for (j in seq_along(tamanos)) {
+  b &lt;- replicate(350, {
+    filas &lt;- sample.int(nrow(datos), tamanos[j], replace = TRUE)
+    muestra &lt;- datos[filas, ]
+    c(simple = coef(lm(wage ~ educ, data = muestra))[[&quot;educ&quot;]],
+      con_exper = coef(lm(wage ~ educ + exper, data = muestra))[[&quot;educ&quot;]])
+  })
+  tabla_consistencia[j, &quot;media_simple&quot;] &lt;- mean(b[&quot;simple&quot;, ])
+  tabla_consistencia[j, &quot;de_simple&quot;] &lt;- sd(b[&quot;simple&quot;, ])
+  tabla_consistencia[j, &quot;media_con_exper&quot;] &lt;- mean(b[&quot;con_exper&quot;, ])
+  tabla_consistencia[j, &quot;de_con_exper&quot;] &lt;- sd(b[&quot;con_exper&quot;, ])
+}
+print(round(tabla_consistencia, 4))</code></pre></details>
 <h4>Tu turno</h4><p>Compara las desviaciones al cuadruplicar n. Estima el tamaño requerido para una desviación de 0.01 en el modelo simple. Usa la fórmula de variable omitida para reconstruir la pendiente simple.</p>
 <details class="solution"><summary>Ver solución</summary><p>Si la desviación cae aproximadamente a la mitad al cuadruplicar n, se observa el patrón 1/√n. Una media cercana a su referencia en un tamaño dado ilustra poca diferencia promedio, mientras que la menor dispersión al crecer n ilustra concentración. Omitir exper desplaza la pendiente si su coeficiente parcial y su asociación con educ son distintos de cero. Para tomar la pendiente del modelo con exper como objetivo estructural se necesitaría justificar exogeneidad.</p><button class="copy" type="button">Copiar código</button><pre><code>de_por_raiz_n &lt;- tabla_consistencia[, &quot;de_simple&quot;] * sqrt(tamanos)
 print(de_por_raiz_n)
@@ -146,42 +147,42 @@ print(c(simple = referencia[[&quot;simple&quot;]],
         por_formula = referencia[[&quot;con_exper&quot;]] + b_exper * d_educ))</code></pre></details>
 </div></details></article><article class="slide" id="lamina-06"><details>
 <summary class="slide-head">Normalidad asintótica y nivel nominal del 5%<span>LÁMINA 06 · 6 min</span></summary>
-<div class="slide-body"><p>Remuestreamos pares de wage1. Para contar falsos rechazos, restamos de wage la pendiente observada por educ, centrada en la media de educ. Así construimos una respuesta con pendiente cero en la población empírica. La base original se conserva. Compara el estadístico estandarizado con la normal y las tasas de rechazo con α = 0.05.</p><button class="copy" type="button">Copiar código</button><pre><code>set.seed(98)
+<div class="slide-body"><p>Remuestreamos pares de wage1. Para contar falsos rechazos, restamos de wage la pendiente observada por educ, centrada en la media de educ. Así construimos una respuesta con pendiente cero en la población empírica. La base original se conserva. Compara el estadístico estandarizado con la normal y las tasas de rechazo con α = 0.05. En clase, lee primero la tabla: cada tasa es la fracción de falsos rechazos para ese tamaño y tipo de prueba.</p><h4>Resultados para comentar</h4><pre>pendiente_original     pendiente_nula
+      5.413593e-01       8.585885e-17
+    n izquierda derecha bilateral
+1  20     0.152   0.060     0.144
+2  80     0.087   0.044     0.079
+3 320     0.077   0.036     0.058</pre><details class="solution"><summary>Ver código del remuestreo</summary><button class="copy" type="button">Copiar código</button><pre><code>set.seed(98)
 x &lt;- datos$educ
 y &lt;- datos$wage
 b_obs &lt;- cov(x, y) / var(x)
 y_nula &lt;- y - b_obs * (x - mean(x))
 print(c(pendiente_original = b_obs, pendiente_nula = cov(x, y_nula) / var(x)))
 
-estadistico &lt;- function(n) {
-  i &lt;- sample.int(length(x), n, replace = TRUE)
-  xc &lt;- x[i] - mean(x[i])
-  yc &lt;- y_nula[i] - mean(y_nula[i])
-  sxx &lt;- sum(xc^2)
-  if (sxx == 0) return(NA_real_)
-  b &lt;- sum(xc * yc) / sxx
-  error &lt;- yc - b * xc
-  # Error estándar robusto a heterocedasticidad (HC1).
-  ee &lt;- sqrt(n / (n - 2) * sum((xc * error)^2)) / sxx
-  if (ee == 0) return(NA_real_)
-  b / ee
-}
-
 n_normal &lt;- c(20, 80, 320)
-z &lt;- lapply(n_normal, function(n) replicate(1000, estadistico(n)))
 alpha &lt;- 0.05
-tasas &lt;- t(vapply(z, function(v) {
-  c(izquierda = mean(v &lt; qnorm(alpha), na.rm = TRUE),
-    derecha = mean(v &gt; qnorm(1 - alpha), na.rm = TRUE),
-    bilateral = mean(abs(v) &gt; qnorm(1 - alpha / 2), na.rm = TRUE))
-}, numeric(3)))
-print(data.frame(n = n_normal, tasas))</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>pendiente_original     pendiente_nula
-      5.413593e-01       8.585885e-17
-    n izquierda derecha bilateral
-1  20     0.152   0.060     0.144
-2  80     0.087   0.044     0.079
-3 320     0.077   0.036     0.058</pre></details>
+z &lt;- vector(&quot;list&quot;, length(n_normal))
+tasas &lt;- data.frame(n = n_normal)
+
+for (j in seq_along(n_normal)) {
+  n &lt;- n_normal[j]
+  z[[j]] &lt;- replicate(1000, {
+    filas &lt;- sample.int(length(x), n, replace = TRUE)
+    xc &lt;- x[filas] - mean(x[filas])
+    yc &lt;- y_nula[filas] - mean(y_nula[filas])
+    sxx &lt;- sum(xc^2)
+    b &lt;- sum(xc * yc) / sxx
+    error &lt;- yc - b * xc
+    # Error estándar robusto HC1.
+    ee &lt;- sqrt(n / (n - 2) * sum((xc * error)^2)) / sxx
+    b / ee
+  })
+  v &lt;- z[[j]][is.finite(z[[j]])]
+  tasas[j, &quot;izquierda&quot;] &lt;- mean(v &lt; qnorm(alpha))
+  tasas[j, &quot;derecha&quot;] &lt;- mean(v &gt; qnorm(1 - alpha))
+  tasas[j, &quot;bilateral&quot;] &lt;- mean(abs(v) &gt; qnorm(1 - alpha / 2))
+}
+print(tasas)</code></pre></details>
 <h4>Tu turno</h4><p>¿Cuál de las tres tasas se acerca al 5% al aumentar n? Compara las formas del estadístico para n = 20 y n = 320.</p>
 <details class="solution"><summary>Ver solución</summary><p>qnorm() entrega los valores críticos de la normal estándar. Para una cola se coloca todo el 5% en esa cola; en la bilateral se coloca 2.5% en cada cola. Como la pendiente de referencia es cero, cada rechazo aquí es un error tipo I. Las tasas pueden fluctuar entre repeticiones. La aproximación se refiere al estadístico, aunque el salario y los residuos tengan distribuciones asimétricas.</p><button class="copy" type="button">Copiar código</button><pre><code>par(mfrow = c(1, 2))
 for (j in c(1, 3)) {

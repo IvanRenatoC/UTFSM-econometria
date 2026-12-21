@@ -41,10 +41,14 @@ for i, (name, minutes, explanation, code, exercise, solution, answer) in enumera
 <div class="controls" role="group" aria-label="Nivel de significancia">
 <button type="button" data-alpha="0">1%</button><button type="button" data-alpha="1">5%</button><button type="button" data-alpha="2">10%</button>
 </div><svg viewBox="0 0 640 115" role="img" aria-label="Estadístico observado y regiones de rechazo"></svg><p aria-live="polite"></p></figure>'''
+    output = f'<details class="solution"><summary>Salida de referencia de R</summary><pre>{e(results["output"][i-1].strip())}</pre></details>'
+    worked_example = block(code) + output
+    if i >= 5:
+        worked_example = (f'<h4>Resultados para comentar</h4><pre>{e(results["output"][i-1].strip())}</pre>'
+                          f'<details class="solution"><summary>Ver código del remuestreo</summary>{block(code)}</details>')
     slides.append(f'''<article class="slide" id="{anchor}"><details>
 <summary class="slide-head">{e(name)}<span>LÁMINA {i:02} · {minutes} min</span></summary>
-<div class="slide-body"><p>{e(explanation)}</p>{block(code)}
-<details class="solution"><summary>Salida de referencia de R</summary><pre>{e(results['output'][i-1].strip())}</pre></details>
+<div class="slide-body"><p>{e(explanation)}</p>{worked_example}
 {demo}<h4>Tu turno</h4><p>{e(exercise)}</p>
 <details class="solution"><summary>Ver solución</summary><p>{e(answer)}</p>{block(solution)}</details>
 </div></details></article>''')
