@@ -1,153 +1,157 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Taller · Inferencia en R · Clases 7 a 9</title><link rel="stylesheet" href="../identidad-utfsm.css"><link rel="stylesheet" href="../clase-6-taller/taller6.css">
+<title>Preparación del Taller 1 · Inferencia en R</title><link rel="stylesheet" href="../identidad-utfsm.css"><link rel="stylesheet" href="../clase-6-taller/taller6.css">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet"></head><body>
-<a class="skip" href="#inicio">Saltar al contenido</a><header class="topbar"><div class="header-inner"><a class="brand" href="../"><img src="../Logo_UTFSM.png" alt="Escudo UTFSM">Econometría ICS-294</a></div><nav class="header-tabs"><div><a href="../">Inicio</a><a href="../clase-1-taller/">Clase 1</a><a href="../clase-2-taller/">Clase 2</a><a href="../clase-3-taller/">Clase 3</a><a href="../clase-4-taller/">Clase 4</a><a href="../clase-6-taller/">Clase 6</a><a href="#inicio" aria-current="page">Clases 7 a 9</a></div></nav></header>
-<div class="course-layout"><aside class="class-sidebar"><p class="sidebar-title">Clases del taller</p><nav><a href="../">Menú del curso</a><a href="../clase-1-taller/">Clase 1 · Computación estadística en R</a><a href="../clase-2-taller/">Clase 2 · Regresión lineal simple</a><a href="../clase-3-taller/">Clase 3 · Causalidad y variable omitida</a><a href="../clase-4-taller/">Clase 4 · Regresión lineal múltiple</a><a href="../clase-6-taller/">Clase 6 · Interpretación de modelos</a><a href="#inicio" aria-current="page">Clases 7 a 9 · Inferencia</a></nav></aside><main id="inicio"><div class="hero"><h1>Taller · Inferencia en R · Clases 7 a 9</h1>
-<div class="session-meta"><span>Taller presencial</span><span>110 minutos</span><span>Wooldridge · wage1</span></div><p>Una base de Wooldridge, un modelo y tres preguntas de inferencia. Trabaja en orden con kernel R en Colab. Instala el paquete una vez por entorno.</p>
+<a class="skip" href="#inicio">Saltar al contenido</a><header class="topbar"><div class="header-inner"><a class="brand" href="../"><img src="../Logo_UTFSM.png" alt="Escudo UTFSM">Econometría ICS-294</a></div><nav class="header-tabs"><div><a href="../">Inicio</a><a href="../clase-1-taller/">Clase 1</a><a href="../clase-2-taller/">Clase 2</a><a href="../clase-3-taller/">Clase 3</a><a href="../clase-4-taller/">Clase 4</a><a href="../clase-6-taller/">Clase 6</a><a href="#inicio" aria-current="page">Taller 1</a></div></nav></header>
+<div class="course-layout"><aside class="class-sidebar"><p class="sidebar-title">Clases del taller</p><nav><a href="../">Menú del curso</a><a href="../clase-1-taller/">Clase 1 · Computación estadística en R</a><a href="../clase-2-taller/">Clase 2 · Regresión lineal simple</a><a href="../clase-3-taller/">Clase 3 · Causalidad y variable omitida</a><a href="../clase-4-taller/">Clase 4 · Regresión lineal múltiple</a><a href="../clase-6-taller/">Clase 6 · Interpretación de modelos</a><a href="#inicio" aria-current="page">Preparación del Taller 1</a></nav></aside><main id="inicio"><div class="hero"><h1>Preparación del Taller 1 · Inferencia en R</h1>
+<div class="session-meta"><span>Taller presencial</span><span>30 min de preparación</span><span>60 min de evaluación</span></div><p>En 30 minutos practicaremos cómo calcular e interpretar el test F, la consistencia y la normalidad asintótica. Después dispondrás de 60 minutos para el Taller 1 oficial. Los ejemplos usan datos simulados y R base. En Colab, utiliza el kernel R y ejecuta las celdas en orden.</p>
 <div class="downloads"><a href="clase-taller-7-9.ipynb" download>Descargar notebook R</a>
 <a href="https://colab.research.google.com/github/IvanRenatoC/UTFSM-econometria/blob/main/clase-7-9-taller/clase-taller-7-9.ipynb">Abrir en Colab</a></div>
-<h2>Agenda e índice</h2><ol class="agenda"><li><a href="#lamina-01">0–15 min · Preparar wage1 y estimar un único modelo</a></li><li><a href="#lamina-02">15–25 min · Clase 7 · De Gauss–Markov a la distribución t</a></li><li><a href="#lamina-03">25–40 min · Clase 7 · Un coeficiente, dos colas y un intervalo</a></li><li><a href="#lamina-04">40–60 min · Clase 8 · Igualdad entre dos pendientes</a></li><li><a href="#lamina-05">60–85 min · Clase 9 · F parcial por SCR y R²</a></li><li><a href="#lamina-06">85–95 min · Clase 9 · F global y relación con t</a></li><li><a href="#lamina-07">95–110 min · Reto en parejas · Elegir la prueba</a></li></ol>
-<p><a href="https://hizocar.github.io/econometria-usm/clases/clase7/">Cátedra 7</a> · <a href="https://hizocar.github.io/econometria-usm/clases/clase8/">Cátedra 8</a> · <a href="https://hizocar.github.io/econometria-usm/clases/clase9/">Cátedra 9</a> · <a href="https://justinmshea.github.io/wooldridge/reference/wage1.html">Documentación de wage1</a></p>
+<h2>Niveles de significación del taller</h2>
+<div class="session-meta"><span><strong>10%</strong> · t individuales</span><span><strong>1%</strong> · F conjunto</span><span><strong>5%</strong> · nivel nominal de la simulación</span></div>
+<p>Rechaza H₀ cuando el valor p es menor que α. En la simulación, compara la frecuencia de rechazos falsos con el 5% nominal.</p>
+<h2>Agenda e índice</h2><ol class="agenda"><li><a href="#lamina-01">0–3 min · R como calculadora</a></li><li><a href="#lamina-02">3–10 min · Prueba t individual y lectura del valor p</a></li><li><a href="#lamina-03">10–16 min · Prueba F conjunta y global</a></li><li><a href="#lamina-04">16–23 min · Consistencia y variable omitida</a></li><li><a href="#lamina-05">23–30 min · Normalidad asintótica y error tipo I</a></li></ol>
+<p><a href="https://hizocar.github.io/econometria-usm/evaluaciones/taller1/">Abrir el Taller 1 oficial</a></p>
 </div><div class="content"><article class="slide" id="lamina-01"><details>
-<summary class="slide-head">Preparar wage1 y estimar un único modelo<span>LÁMINA 01 · 15 min</span></summary>
-<div class="slide-body"><p>Cada fila representa una persona. wage es salario por hora en dólares de 1976, educ son años de educación, exper son años de experiencia potencial y tenure son años con el empleador actual. Trabajaremos con asociaciones condicionales en el logaritmo del salario.</p><button class="copy" type="button">Copiar código</button><pre><code>install.packages(&quot;wooldridge&quot;, repos = &quot;https://cloud.r-project.org/&quot;)</code></pre><button class="copy" type="button">Copiar código</button><pre><code>original &lt;- wooldridge::wage1
-vars &lt;- c(&quot;wage&quot;, &quot;educ&quot;, &quot;exper&quot;, &quot;tenure&quot;)
-datos &lt;- original[complete.cases(original[, vars]) &amp; original$wage &gt; 0, vars]
-completo &lt;- lm(log(wage) ~ educ + exper + tenure, data = datos)
-print(nobs(completo))
-print(coef(summary(completo)))</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>[1] 526
-               Estimate  Std. Error   t value     Pr(&gt;|t|)
-(Intercept) 0.284359555 0.104190378  2.729230 6.562462e-03
-educ        0.092028987 0.007329923 12.555246 8.824204e-32
-exper       0.004121109 0.001723277  2.391437 1.713562e-02
-tenure      0.022067217 0.003093649  7.133070 3.294408e-12</pre></details>
-<h4>Tu turno</h4><p>¿Qué mide la pendiente de educ y qué se mantiene fijo?</p>
-<details class="solution"><summary>Ver solución</summary><p>Es el cambio porcentual aproximado de la curva salarial por un año adicional de educación, con experiencia y antigüedad fijas.</p><button class="copy" type="button">Copiar código</button><pre><code>print(100 * coef(completo)[&quot;educ&quot;])</code></pre></details>
+<summary class="slide-head">R como calculadora<span>LÁMINA 01 · 3 min</span></summary>
+<div class="slide-body"><p>Escribe una operación por línea, guarda los resultados con = o &lt;- y usa print() para mostrarlos. R usa punto decimal. El ejemplo usa datos de práctica. El Taller 1 oficial dura 60 minutos y se resuelve leyendo sus salidas impresas.</p><button class="copy" type="button">Copiar código</button><pre><code>a = 2
+b = 4
+c = a / b
+print(c)
+print(sqrt(100))
+print((120 - 100) / 2)</code></pre>
+<details class="solution"><summary>Salida de referencia de R</summary><pre>[1] 0.5
+[1] 10
+[1] 10</pre></details>
+<h4>Tu turno</h4><p>Cambia a a 6. Antes de ejecutar, calcula mentalmente a / b. ¿Qué diferencia hay entre (120 - 100) / 2 y 120 - 100 / 2?</p>
+<details class="solution"><summary>Ver solución</summary><p>La división da 1.5. Con paréntesis la segunda operación da 10. Sin ellos, R divide primero y el resultado es 70.</p><button class="copy" type="button">Copiar código</button><pre><code>a = 6
+b = 4
+c = a / b
+print(c)
+print(120 - 100 / 2)</code></pre></details>
 </div></details></article><article class="slide" id="lamina-02"><details>
-<summary class="slide-head">Clase 7 · De Gauss–Markov a la distribución t<span>LÁMINA 02 · 10 min</span></summary>
-<div class="slide-body"><p>Bajo Gauss–Markov, MCO tiene varianza mínima entre estimadores lineales insesgados. La normalidad de los errores añade la base para la inferencia exacta t y F del modelo lineal clásico. El gráfico Q–Q de los residuos es un diagnóstico visual.</p><button class="copy" type="button">Copiar código</button><pre><code>qqnorm(resid(completo), main = &quot;Q–Q de residuos de wage1&quot;)
-qqline(resid(completo), col = &quot;steelblue&quot;, lwd = 2)
+<summary class="slide-head">Prueba t individual y lectura del valor p<span>LÁMINA 02 · 7 min</span></summary>
+<div class="slide-body"><p>Ejemplo simulado de ingreso universitario. Dos indicadores escolares casi duplicados se incluyen junto a un puntaje de admisión. En Pr(&gt;|t|), compara cada valor p con α = 0.10 para responder la pregunta individual planteada en el taller. El selector permite comparar 1%, 5% y 10%.</p><button class="copy" type="button">Copiar código</button><pre><code>set.seed(41)
+n &lt;- 120
+base &lt;- rnorm(n)
+escolar_a &lt;- base + 0.03 * rnorm(n)
+escolar_b &lt;- base + 0.03 * rnorm(n)
+admision &lt;- rnorm(n)
+rendimiento &lt;- 3 + 0.35 * escolar_a + 0.35 * escolar_b +
+  0.25 * admision + rnorm(n)
+datos &lt;- data.frame(rendimiento, escolar_a, escolar_b, admision)
+completo &lt;- lm(rendimiento ~ escolar_a + escolar_b + admision, data = datos)
+tabla &lt;- coef(summary(completo))
+print(tabla)
+print(cor(datos$escolar_a, datos$escolar_b))
 gl &lt;- df.residual(completo)
-print(gl)</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>[1] 522</pre></details>
-<h4>Tu turno</h4><p>¿Qué aspecto tendría el Q–Q bajo normalidad aproximada? ¿Qué aporta este gráfico?</p>
-<details class="solution"><summary>Ver solución</summary><p>En el Q–Q, puntos cerca de la recta son compatibles con normalidad aproximada. Desviaciones en las colas merecen atención. El gráfico contra ajustados ayuda a examinar dispersión y patrones. Son diagnósticos, no una verificación de todos los supuestos.</p><button class="copy" type="button">Copiar código</button><pre><code>plot(fitted(completo), resid(completo), xlab = &quot;Ajustados&quot;, ylab = &quot;Residuos&quot;)
-abline(h = 0, col = &quot;steelblue&quot;)</code></pre></details>
-</div></details></article><article class="slide" id="lamina-03"><details>
-<summary class="slide-head">Clase 7 · Un coeficiente, dos colas y un intervalo<span>LÁMINA 03 · 15 min</span></summary>
-<div class="slide-body"><p>Contrasta H₀: βeduc = 0 con una alternativa bilateral y luego con la alternativa positiva, fijada de antemano. pt() calcula probabilidades y qt() obtiene el cuantil crítico.</p><button class="copy" type="button">Copiar código</button><pre><code>b &lt;- coef(completo)
-V &lt;- vcov(completo)
-se_educ &lt;- sqrt(V[&quot;educ&quot;, &quot;educ&quot;])
-t_educ &lt;- unname(b[&quot;educ&quot;] / se_educ)
-p_bilateral &lt;- 2 * pt(-abs(t_educ), gl)
-p_positiva &lt;- pt(t_educ, gl, lower.tail = FALSE)
-ic &lt;- unname(b[&quot;educ&quot;]) + c(-1, 1) * qt(0.975, gl) * se_educ
-print(c(t = t_educ, p_bilateral = p_bilateral, p_unilateral = p_positiva))
-print(ic)
-print(confint(completo, &quot;educ&quot;))</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>t  p_bilateral p_unilateral
-1.255525e+01 8.824204e-32 4.412102e-32
-[1] 0.07762921 0.10642876
-          2.5 %    97.5 %
-educ 0.07762921 0.1064288</pre></details>
+t_a &lt;- tabla[&quot;escolar_a&quot;, &quot;t value&quot;]
+t_b &lt;- tabla[&quot;escolar_b&quot;, &quot;t value&quot;]
+p_a &lt;- tabla[&quot;escolar_a&quot;, &quot;Pr(&gt;|t|)&quot;]
+p_b &lt;- tabla[&quot;escolar_b&quot;, &quot;Pr(&gt;|t|)&quot;]</code></pre>
+<details class="solution"><summary>Salida de referencia de R</summary><pre>Estimate Std. Error    t value     Pr(&gt;|t|)
+(Intercept)  3.0580696 0.08984885 34.0357118 3.306533e-62
+escolar_a    2.0725604 2.07966287  0.9965848 3.210404e-01
+escolar_b   -1.2966650 2.07441467 -0.6250751 5.331495e-01
+admision     0.2775458 0.09131212  3.0395290 2.928835e-03
+[1] 0.9991056</pre></details>
 <figure class="demo" data-test="0">
 <figcaption>Explora la región de rechazo</figcaption>
 <div class="controls" role="group" aria-label="Nivel de significancia">
 <button type="button" data-alpha="0">1%</button><button type="button" data-alpha="1">5%</button><button type="button" data-alpha="2">10%</button>
-</div><svg viewBox="0 0 640 115" role="img" aria-label="Estadístico observado y regiones de rechazo"></svg><p aria-live="polite"></p></figure><h4>Tu turno</h4><p>¿Coinciden la decisión bilateral al 5% y el intervalo del 95%? Identifica los errores de tipo I y II.</p>
-<details class="solution"><summary>Ver solución</summary><p>Coinciden. Tipo I significa rechazar una nula verdadera. Tipo II significa no rechazar una nula falsa. El valor p es una probabilidad bajo la nula.</p><button class="copy" type="button">Copiar código</button><pre><code>print(c(rechazo_por_p = p_bilateral &lt; 0.05,
-        rechazo_por_ic = prod(ic) &gt; 0))</code></pre></details>
-</div></details></article><article class="slide" id="lamina-04"><details>
-<summary class="slide-head">Clase 8 · Igualdad entre dos pendientes<span>LÁMINA 04 · 20 min</span></summary>
-<div class="slide-body"><p>Contrasta H₀: βexper = βtenure. La diferencia tiene varianza Vexper,exper + Vtenure,tenure − 2·Vexper,tenure. vcov() entrega la matriz completa y [fila, columna] permite extraer cada término.</p><button class="copy" type="button">Copiar código</button><pre><code>delta &lt;- unname(b[&quot;exper&quot;] - b[&quot;tenure&quot;])
-var_delta &lt;- V[&quot;exper&quot;, &quot;exper&quot;] + V[&quot;tenure&quot;, &quot;tenure&quot;] - 2 * V[&quot;exper&quot;, &quot;tenure&quot;]
-t_delta &lt;- delta / sqrt(var_delta)
-p_delta &lt;- 2 * pt(-abs(t_delta), gl)
-print(V[c(&quot;exper&quot;, &quot;tenure&quot;), c(&quot;exper&quot;, &quot;tenure&quot;)])
-print(c(diferencia = delta, se = sqrt(var_delta), t = t_delta, p = p_delta))</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>exper        tenure
-exper   2.969684e-06 -2.700178e-06
-tenure -2.700178e-06  9.570665e-06
-   diferencia            se             t             p
--1.794611e-02  4.235647e-03 -4.236923e+00  2.679152e-05</pre></details>
-<figure class="demo" data-test="1">
-<figcaption>Explora la región de rechazo</figcaption>
-<div class="controls" role="group" aria-label="Nivel de significancia">
-<button type="button" data-alpha="0">1%</button><button type="button" data-alpha="1">5%</button><button type="button" data-alpha="2">10%</button>
-</div><svg viewBox="0 0 640 115" role="img" aria-label="Estadístico observado y regiones de rechazo"></svg><p aria-live="polite"></p></figure><h4>Tu turno</h4><p>Explica por qué los dos valores p de summary() no responden si las pendientes son iguales. Reproduce el contraste con una reparametrización.</p>
-<details class="solution"><summary>Ver solución</summary><p>Cada valor p individual contrasta una pendiente con cero. En la reparametrización, el coeficiente de exper mide directamente βexper − βtenure y devuelve el mismo t.</p><button class="copy" type="button">Copiar código</button><pre><code>reparam &lt;- lm(log(wage) ~ educ + I(exper + tenure) + exper, data = datos)
-print(coef(summary(reparam))[&quot;exper&quot;, ])
-stopifnot(isTRUE(all.equal(unname(coef(reparam)[&quot;exper&quot;]), delta)))</code></pre></details>
-</div></details></article><article class="slide" id="lamina-05"><details>
-<summary class="slide-head">Clase 9 · F parcial por SCR y R²<span>LÁMINA 05 · 25 min</span></summary>
-<div class="slide-body"><p>Contrasta H₀: βexper = βtenure = 0. El modelo restringido conserva educ. Compara modelos anidados sobre las mismas filas. SCR es la suma de cuadrados residuales, denominada SSR en la cátedra.</p><button class="copy" type="button">Copiar código</button><pre><code>restringido &lt;- lm(log(wage) ~ educ, data = datos)
-stopifnot(identical(rownames(model.frame(restringido)), rownames(model.frame(completo))))
+</div><svg viewBox="0 0 640 115" role="img" aria-label="Estadístico observado y regiones de rechazo"></svg><p aria-live="polite"></p></figure><h4>Tu turno</h4><p>Identifica la columna de errores estándar y la de valores p. ¿Qué decides para cada indicador escolar al 10%? ¿Qué hipótesis responde cada fila?</p>
+<details class="solution"><summary>Ver solución</summary><p>Cada fila contrasta que su propia pendiente sea cero, controlando por las otras variables. La alta correlación entre indicadores puede inflar sus errores estándar y dificultar separar sus asociaciones individuales.</p><button class="copy" type="button">Copiar código</button><pre><code>print(c(rechazo_a = p_a &lt; 0.10, rechazo_b = p_b &lt; 0.10))
+print(abs(c(t_a, t_b)) &gt; qt(1 - 0.10 / 2, gl))</code></pre></details>
+</div></details></article><article class="slide" id="lamina-03"><details>
+<summary class="slide-head">Prueba F conjunta y global<span>LÁMINA 03 · 6 min</span></summary>
+<div class="slide-body"><p>El taller pide F conjunto al 1%. Escribe H₀: ambas pendientes escolares son cero. El modelo restringido conserva admision. q cuenta las restricciones y gl corresponde a los grados de libertad residuales del modelo completo. La SCR es la suma de cuadrados residuales, llamada SSR en el enunciado.</p><button class="copy" type="button">Copiar código</button><pre><code>restringido &lt;- lm(rendimiento ~ admision, data = datos)
 q &lt;- df.residual(restringido) - gl
 scr_r &lt;- sum(resid(restringido)^2)
 scr_c &lt;- sum(resid(completo)^2)
+r2_r &lt;- summary(restringido)$r.squared
+r2_c &lt;- summary(completo)$r.squared
+
 F_scr &lt;- ((scr_r - scr_c) / q) / (scr_c / gl)
-R2_r &lt;- summary(restringido)$r.squared
-R2_c &lt;- summary(completo)$r.squared
-F_r2 &lt;- ((R2_c - R2_r) / q) / ((1 - R2_c) / gl)
+F_r2 &lt;- ((r2_c - r2_r) / q) / ((1 - r2_c) / gl)
 p_F &lt;- pf(F_scr, q, gl, lower.tail = FALSE)
-print(c(SCR_r = scr_r, SCR_c = scr_c, F_scr = F_scr, F_r2 = F_r2, p = p_F))
+print(c(F_scr = F_scr, F_r2 = F_r2, gl1 = q, gl2 = gl,
+        critico_1pct = qf(0.99, q, gl), valor_p = p_F))
 print(anova(restringido, completo))</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>SCR_r        SCR_c        F_scr         F_r2            p
-1.207691e+02 1.014556e+02 4.968516e+01 4.968516e+01 1.768155e-20
+<details class="solution"><summary>Salida de referencia de R</summary><pre>F_scr         F_r2          gl1          gl2 critico_1pct      valor_p
+3.932418e+01 3.932418e+01 2.000000e+00 1.160000e+02 4.792931e+00 9.162629e-14
 Analysis of Variance Table
 
-Model 1: log(wage) ~ educ
-Model 2: log(wage) ~ educ + exper + tenure
+Model 1: rendimiento ~ admision
+Model 2: rendimiento ~ escolar_a + escolar_b + admision
   Res.Df    RSS Df Sum of Sq      F    Pr(&gt;F)
-1    524 120.77
-2    522 101.46  2    19.314 49.685 &lt; 2.2e-16 ***
+1    118 182.29
+2    116 108.63  2    73.653 39.324 9.163e-14 ***
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</pre></details>
 <figure class="demo" data-test="2">
 <figcaption>Explora la región de rechazo</figcaption>
 <div class="controls" role="group" aria-label="Nivel de significancia">
 <button type="button" data-alpha="0">1%</button><button type="button" data-alpha="1">5%</button><button type="button" data-alpha="2">10%</button>
-</div><svg viewBox="0 0 640 115" role="img" aria-label="Estadístico observado y regiones de rechazo"></svg><p aria-live="polite"></p></figure><h4>Tu turno</h4><p>¿Basta con que baje la SCR para rechazar? Calcula el valor crítico al 5%.</p>
-<details class="solution"><summary>Ver solución</summary><p>La reducción se pondera por el número de restricciones y se compara con la varianza residual del modelo completo.</p><button class="copy" type="button">Copiar código</button><pre><code>F_critico &lt;- qf(0.95, q, gl)
-print(c(critico = F_critico, rechazo = F_scr &gt; F_critico))
-stopifnot(isTRUE(all.equal(F_scr, F_r2)))</code></pre></details>
-</div></details></article><article class="slide" id="lamina-06"><details>
-<summary class="slide-head">Clase 9 · F global y relación con t<span>LÁMINA 06 · 10 min</span></summary>
-<div class="slide-body"><p>El F global compara el modelo completo con uno que solo tiene intercepto. Su nula fija las tres pendientes en cero. Con una sola restricción, el F equivale al cuadrado del t bilateral.</p><button class="copy" type="button">Copiar código</button><pre><code>solo_intercepto &lt;- lm(log(wage) ~ 1, data = datos)
-print(anova(solo_intercepto, completo))
-print(summary(completo)$fstatistic)</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre>Analysis of Variance Table
-
-Model 1: log(wage) ~ 1
-Model 2: log(wage) ~ educ + exper + tenure
-  Res.Df    RSS Df Sum of Sq      F    Pr(&gt;F)
-1    525 148.33
-2    522 101.46  3    46.874 80.391 &lt; 2.2e-16 ***
----
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
-    value     numdf     dendf
- 80.39092   3.00000 522.00000</pre></details>
-<h4>Tu turno</h4><p>Verifica F = t² para la hipótesis βeduc = 0.</p>
-<details class="solution"><summary>Ver solución</summary><p>Un F para una restricción compara las dos colas del t. Para dos o más restricciones se evalúa la contribución conjunta.</p><button class="copy" type="button">Copiar código</button><pre><code>sin_educ &lt;- lm(log(wage) ~ exper + tenure, data = datos)
-F_uno &lt;- anova(sin_educ, completo)$F[2]
-print(c(F = F_uno, t_al_cuadrado = t_educ^2))
-stopifnot(isTRUE(all.equal(F_uno, t_educ^2)))</code></pre></details>
-</div></details></article><article class="slide" id="lamina-07"><details>
-<summary class="slide-head">Reto en parejas · Elegir la prueba<span>LÁMINA 07 · 15 min</span></summary>
-<div class="slide-body"><p>Cada pareja entrega hipótesis, estadístico, grados de libertad, valor p y conclusión al 5%.</p><button class="copy" type="button">Copiar código</button><pre><code>L &lt;- c(exper = 1, tenure = -2)
-# Construye L&#x27;b y su varianza L&#x27; V L.</code></pre>
-<details class="solution"><summary>Salida de referencia de R</summary><pre></pre></details>
-<h4>Tu turno</h4><p>Contrasta βexper = 2βtenure y luego contrasta esa igualdad junto con βeduc = 0. ¿Por qué cambia el estadístico?</p>
-<details class="solution"><summary>Ver solución</summary><p>La primera pregunta impone una restricción y usa t. La segunda impone dos y usa F. Bajo βexper = 2·βtenure, los términos se agrupan como βtenure·(2·exper + tenure). Bajo βeduc = 0 se omite educ.</p><button class="copy" type="button">Copiar código</button><pre><code>estimado &lt;- sum(L * b[names(L)])
-se &lt;- sqrt(drop(t(L) %*% V[names(L), names(L)] %*% L))
-t_reto &lt;- estimado / se
-p_t_reto &lt;- 2 * pt(-abs(t_reto), gl)
-restricciones &lt;- lm(log(wage) ~ I(2 * exper + tenure), data = datos)
-resultado &lt;- anova(restricciones, completo)
-print(c(t = t_reto, gl_t = gl, p_t = p_t_reto))
-print(resultado)
-print(c(rechazo_t = p_t_reto &lt; 0.05, rechazo_F = resultado[[&quot;Pr(&gt;F)&quot;]][2] &lt; 0.05))</code></pre></details>
+</div><svg viewBox="0 0 640 115" role="img" aria-label="Estadístico observado y regiones de rechazo"></svg><p aria-live="polite"></p></figure><h4>Tu turno</h4><p>Repite el F quitando admision y dejando ambos indicadores escolares. Después calcula el F global usando R². Explica por qué un F conjunto puede rechazar aunque los t individuales no rechacen.</p>
+<details class="solution"><summary>Ver solución</summary><p>En anova(), Res.Df es el grado de libertad residual, RSS es la SCR de cada modelo, Df es el número de restricciones, Sum of Sq es la caída de la SCR, F es el estadístico y Pr(&gt;F) su valor p. El F global fija las tres pendientes en cero. El F escolar evalúa la contribución conjunta de dos variables muy correlacionadas, aun cuando sus asociaciones individuales se estimen con poca precisión.</p><button class="copy" type="button">Copiar código</button><pre><code>sin_admision &lt;- lm(rendimiento ~ escolar_a + escolar_b, data = datos)
+print(anova(sin_admision, completo))
+k &lt;- length(coef(completo)) - 1
+F_global &lt;- (r2_c / k) / ((1 - r2_c) / gl)
+print(c(F_global = F_global, critico_1pct = qf(0.99, k, gl)))
+print(summary(completo)$fstatistic)</code></pre></details>
+</div></details></article><article class="slide" id="lamina-04"><details>
+<summary class="slide-head">Consistencia y variable omitida<span>LÁMINA 04 · 7 min</span></summary>
+<div class="slide-body"><p>Compara medias y desviaciones estándar de pendientes simuladas. En A, el error es independiente de x. En B, z se omite, afecta a y y está correlacionada con x. Multiplica n por cuatro y mira si la desviación estándar se reduce aproximadamente a la mitad.</p><button class="copy" type="button">Copiar código</button><pre><code>set.seed(77)
+pendiente &lt;- function(x, y) cov(x, y) / var(x)
+simular &lt;- function(n) {
+  b &lt;- replicate(500, {
+    z &lt;- rnorm(n)
+    x &lt;- 0.5 * z + rnorm(n)
+    u &lt;- rnorm(n)
+    c(A = pendiente(x, 1 + 3 * x + u),
+      B = pendiente(x, 1 + 3 * x + 2 * z + u))
+  })
+  c(n = n, media_A = mean(b[&quot;A&quot;, ]), de_A = sd(b[&quot;A&quot;, ]),
+    media_B = mean(b[&quot;B&quot;, ]), de_B = sd(b[&quot;B&quot;, ]))
+}
+tabla_consistencia &lt;- t(vapply(c(40, 160, 640), simular, numeric(5)))
+print(round(tabla_consistencia, 4))</code></pre>
+<details class="solution"><summary>Salida de referencia de R</summary><pre>n media_A   de_A media_B   de_B
+[1,]  40  3.0018 0.1558  3.7942 0.3120
+[2,] 160  2.9962 0.0724  3.8016 0.1474
+[3,] 640  3.0025 0.0356  3.8055 0.0720</pre></details>
+<h4>Tu turno</h4><p>Calcula de_A × √n, estima el n necesario para que la desviación estándar sea 0.01 y calcula el límite de la pendiente en B usando Cov(x,z) = 0.5 y Var(x) = 1.25. ¿Qué supuesto falla en B?</p>
+<details class="solution"><summary>Ver solución</summary><p>Una media simulada cerca de 3 ilustra insesgamiento. La concentración alrededor de 3 conforme aumenta n ilustra consistencia. En B falla la exogeneidad porque el error contiene 2z. Las estimaciones se concentran alrededor de 3.8. Aumentar n reduce la dispersión alrededor de ese límite, pero no elimina el sesgo hacia el parámetro de interés.</p><button class="copy" type="button">Copiar código</button><pre><code>c_n &lt;- tabla_consistencia[, &quot;de_A&quot;] * sqrt(tabla_consistencia[, &quot;n&quot;])
+print(c_n)
+print(ceiling((tail(c_n, 1) / 0.01)^2))
+print(3 + 2 * 0.5 / 1.25)</code></pre></details>
+</div></details></article><article class="slide" id="lamina-05"><details>
+<summary class="slide-head">Normalidad asintótica y error tipo I<span>LÁMINA 05 · 7 min</span></summary>
+<div class="slide-body"><p>La pendiente verdadera es 3 y H₀ es verdadera por construcción. Los errores son asimétricos e independientes de x. Compara la frecuencia de rechazos de cada prueba con su nivel nominal del 5%. En una prueba bilateral, reparte α entre ambas colas.</p><button class="copy" type="button">Copiar código</button><pre><code>set.seed(78)
+tasas &lt;- function(n, alpha = 0.05) {
+  t_sim &lt;- replicate(1000, {
+    x &lt;- rexp(n)
+    u &lt;- rexp(n) - 1
+    y &lt;- 1 + 3 * x + u
+    ajuste &lt;- coef(summary(lm(y ~ x)))
+    (ajuste[&quot;x&quot;, &quot;Estimate&quot;] - 3) / ajuste[&quot;x&quot;, &quot;Std. Error&quot;]
+  })
+  crit_una &lt;- qt(1 - alpha, n - 2)
+  crit_dos &lt;- qt(1 - alpha / 2, n - 2)
+  c(n = n, izquierda = mean(t_sim &lt; -crit_una),
+    derecha = mean(t_sim &gt; crit_una),
+    bilateral = mean(abs(t_sim) &gt; crit_dos))
+}
+print(round(t(vapply(c(12, 60, 600), tasas, numeric(4))), 3))</code></pre>
+<details class="solution"><summary>Salida de referencia de R</summary><pre>n izquierda derecha bilateral
+[1,]  12     0.035   0.077     0.068
+[2,]  60     0.037   0.042     0.043
+[3,] 600     0.050   0.047     0.046</pre></details>
+<h4>Tu turno</h4><p>Para n = 12, calcula los umbrales al 5% de una y dos colas. Explica qué significaría que la columna derecha superara 0.05 y qué esperamos cuando crece n.</p>
+<details class="solution"><summary>Ver solución</summary><p>Si la derecha supera 0.05, en esa simulación se rechaza una nula verdadera más de lo previsto. Con errores normales y los demás supuestos clásicos, cada prueba tendría tamaño 5% y cada cola del test bilateral, 2.5%. Conforme crece n, bajo condiciones de regularidad, la distribución del estadístico se aproxima a la normal estándar. La falta de normalidad por sí sola no invalida automáticamente la inferencia asintótica. Los tests clásicos requieren sus demás supuestos, incluida homocedasticidad para usar los errores estándar usuales.</p><button class="copy" type="button">Copiar código</button><pre><code>alpha &lt;- 0.05
+gl_sim &lt;- 12 - 2
+print(c(izquierda = qt(alpha, gl_sim), derecha = qt(1 - alpha, gl_sim),
+        bilateral_inferior = qt(alpha / 2, gl_sim),
+        bilateral_superior = qt(1 - alpha / 2, gl_sim)))</code></pre></details>
 </div></details></article></div></main></div>
-<script id="estadisticos" type="application/json">[12.555245576650071, -4.236922526490786, 49.685157328648806, 8.824203676647916e-32, 2.6791517515191933e-05, 1.7681553110757428e-20, 2.5852804857019285, 4.646037764232906, 1.9645189418327167, 3.012990600013879, 1.6477779439123001, 2.3127719205143054]</script>
+<script id="estadisticos" type="application/json">[0.9965848195818903, -0.6250751107139967, 39.32417929693864, 0.3210404194635085, 0.5331494578702167, 9.162629344434234e-14, 2.6188777486319696, 4.792930564695165, 1.9806260024590894, 3.0744472641746987, 1.6580957442687598, 2.3489020012155555]</script>
 <script src="interactivos.js"></script></body></html>
