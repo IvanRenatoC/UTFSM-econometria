@@ -1,15 +1,15 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Preparación del Taller 1 · Inferencia en R</title><link rel="stylesheet" href="../identidad-utfsm.css"><link rel="stylesheet" href="../clase-6-taller/taller6.css">
+<title>Inferencia estadística aplicada en R</title><link rel="stylesheet" href="../identidad-utfsm.css"><link rel="stylesheet" href="../clase-6-taller/taller6.css">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet"></head><body>
-<a class="skip" href="#inicio">Saltar al contenido</a><header class="topbar"><div class="header-inner"><a class="brand" href="../"><img src="../Logo_UTFSM.png" alt="Escudo UTFSM">Econometría ICS-294</a></div><nav class="header-tabs"><div><a href="../">Inicio</a><a href="../clase-1-taller/">Clase 1</a><a href="../clase-2-taller/">Clase 2</a><a href="../clase-3-taller/">Clase 3</a><a href="../clase-4-taller/">Clase 4</a><a href="../clase-6-taller/">Clase 6</a><a href="#inicio" aria-current="page">Taller 1</a></div></nav></header>
-<div class="course-layout"><aside class="class-sidebar"><p class="sidebar-title">Clases del taller</p><nav><a href="../">Menú del curso</a><a href="../clase-1-taller/">Clase 1 · Computación estadística en R</a><a href="../clase-2-taller/">Clase 2 · Regresión lineal simple</a><a href="../clase-3-taller/">Clase 3 · Causalidad y variable omitida</a><a href="../clase-4-taller/">Clase 4 · Regresión lineal múltiple</a><a href="../clase-6-taller/">Clase 6 · Interpretación de modelos</a><a href="#inicio" aria-current="page">Preparación del Taller 1</a></nav></aside><main id="inicio"><div class="hero"><h1>Preparación del Taller 1 · Inferencia en R</h1>
+<a class="skip" href="#inicio">Saltar al contenido</a><header class="topbar"><div class="header-inner"><a class="brand" href="../"><img src="../Logo_UTFSM.png" alt="Escudo UTFSM">Econometría ICS-294</a></div><nav class="header-tabs"><div><a href="../">Inicio</a><a href="../clase-1-taller/">Clase 1</a><a href="../clase-2-taller/">Clase 2</a><a href="../clase-3-taller/">Clase 3</a><a href="../clase-4-taller/">Clase 4</a><a href="../clase-6-taller/">Clase 6</a><a href="#inicio" aria-current="page">Inferencia en R</a></div></nav></header>
+<div class="course-layout"><aside class="class-sidebar"><p class="sidebar-title">Clases del taller</p><nav><a href="../">Menú del curso</a><a href="../clase-1-taller/">Clase 1 · Computación estadística en R</a><a href="../clase-2-taller/">Clase 2 · Regresión lineal simple</a><a href="../clase-3-taller/">Clase 3 · Causalidad y variable omitida</a><a href="../clase-4-taller/">Clase 4 · Regresión lineal múltiple</a><a href="../clase-6-taller/">Clase 6 · Interpretación de modelos</a><a href="#inicio" aria-current="page">Inferencia estadística aplicada</a></nav></aside><main id="inicio"><div class="hero"><h1>Inferencia estadística aplicada en R</h1>
 <div class="session-meta"><span>Taller presencial</span><span>30 min de preparación</span><span>60 min de evaluación</span></div><p>En 30 minutos practicaremos cómo calcular e interpretar el test F, la consistencia y la normalidad asintótica. Después dispondrás de 60 minutos para el Taller 1 oficial. Los ejemplos usan wage1, del libro de Wooldridge. Cargarás la base una sola vez y reutilizarás sus filas. En Colab, utiliza el kernel R y ejecuta las celdas en orden.</p>
 <div class="downloads"><a href="clase-taller-7-9.ipynb" download>Descargar notebook R</a>
 <a href="https://colab.research.google.com/github/IvanRenatoC/UTFSM-econometria/blob/main/clase-7-9-taller/clase-taller-7-9.ipynb">Abrir en Colab</a></div>
 <h2>Niveles de significación del taller</h2>
 <div class="session-meta"><span><strong>10%</strong> · t individuales</span><span><strong>1%</strong> · F conjunto</span><span><strong>5%</strong> · nivel nominal del remuestreo</span></div>
 <p>Rechaza H₀ cuando el valor p es menor que α. En el remuestreo, compara la frecuencia de rechazos falsos con el 5% nominal.</p>
-<h2>Agenda e índice</h2><ol class="agenda"><li><a href="#lamina-01">0–3 min · R como calculadora</a></li><li><a href="#lamina-02">3–10 min · Prueba t individual con wage1</a></li><li><a href="#lamina-03">10–16 min · Prueba F conjunta y global</a></li><li><a href="#lamina-04">16–23 min · Consistencia y variable omitida con wage1</a></li><li><a href="#lamina-05">23–30 min · Normalidad asintótica y nivel nominal del 5%</a></li></ol>
+<h2>Agenda e índice</h2><ol class="agenda"><li><a href="#lamina-01">0–3 min · R como calculadora</a></li><li><a href="#lamina-02">3–9 min · Prueba t individual con wage1</a></li><li><a href="#lamina-03">9–12 min · ¿Qué cambia al subir el nivel de significación?</a></li><li><a href="#lamina-04">12–18 min · Prueba F conjunta y global</a></li><li><a href="#lamina-05">18–24 min · Consistencia y variable omitida con wage1</a></li><li><a href="#lamina-06">24–30 min · Normalidad asintótica y nivel nominal del 5%</a></li></ol>
 <p><a href="https://hizocar.github.io/econometria-usm/evaluaciones/taller1/">Abrir el Taller 1 oficial</a></p>
 </div><div class="content"><article class="slide" id="lamina-01"><details>
 <summary class="slide-head">R como calculadora<span>LÁMINA 01 · 3 min</span></summary>
@@ -29,10 +29,8 @@ c = a / b
 print(c)
 print(120 - 100 / 2)</code></pre></details>
 </div></details></article><article class="slide" id="lamina-02"><details>
-<summary class="slide-head">Prueba t individual con wage1<span>LÁMINA 02 · 7 min</span></summary>
-<div class="slide-body"><p>wage1 reúne 526 personas de la CPS de EE. UU. de 1976. wage es el salario por hora en dólares, educ son años de educación, exper son años de experiencia potencial y tenure son años con el empleador actual. En Pr(&gt;|t|), compara cada valor p con α = 0.10. El selector muestra cómo cambia la decisión al mover el umbral.</p><button class="copy" type="button">Copiar código</button><pre><code>if (!requireNamespace(&quot;wooldridge&quot;, quietly = TRUE)) {
-  install.packages(&quot;wooldridge&quot;, repos = &quot;https://cloud.r-project.org/&quot;)
-}
+<summary class="slide-head">Prueba t individual con wage1<span>LÁMINA 02 · 6 min</span></summary>
+<div class="slide-body"><p>wage1 reúne 526 personas de la CPS de EE. UU. de 1976. wage es el salario por hora en dólares, educ son años de educación, exper son años de experiencia potencial y tenure son años con el empleador actual. En Pr(&gt;|t|), compara cada valor p con α = 0.10. El selector muestra cómo cambia la decisión al mover el umbral. Si wooldridge ya está instalado, comienza en la línea datos &lt;-.</p><button class="copy" type="button">Copiar código</button><pre><code>install.packages(&quot;wooldridge&quot;, repos = &quot;https://cloud.r-project.org/&quot;)
 datos &lt;- wooldridge::wage1[, c(&quot;wage&quot;, &quot;educ&quot;, &quot;exper&quot;, &quot;tenure&quot;)]
 datos &lt;- na.omit(datos)
 head(datos)
@@ -60,7 +58,23 @@ tenure       0.16926865 0.02164461  7.820361 2.934527e-14
 <details class="solution"><summary>Ver solución</summary><p>La fila de exper prueba si su pendiente es cero manteniendo fijas educación y antigüedad. La fila de tenure prueba su propia pendiente manteniendo fijas educación y experiencia. Usa la correlación para comentar si estos regresores podrían ser difíciles de distinguir. Las pruebas t de summary() usan los errores estándar clásicos.</p><button class="copy" type="button">Copiar código</button><pre><code>print(c(rechazo_exper = p_a &lt; 0.10, rechazo_tenure = p_b &lt; 0.10))
 print(abs(c(t_a, t_b)) &gt; qt(1 - 0.10 / 2, gl))</code></pre></details>
 </div></details></article><article class="slide" id="lamina-03"><details>
-<summary class="slide-head">Prueba F conjunta y global<span>LÁMINA 03 · 6 min</span></summary>
+<summary class="slide-head">¿Qué cambia al subir el nivel de significación?<span>LÁMINA 03 · 3 min</span></summary>
+<div class="slide-body"><p>El valor p se calcula con los datos y se mantiene fijo cuando cambias α. Tú eliges α antes de mirar los resultados. Subir α del 5% al 10% facilita rechazar H₀ y aumenta el riesgo permitido de rechazarla cuando es verdadera (error tipo I). Bajar α del 5% al 1% exige más evidencia para rechazar. Un valor p menor indica mayor incompatibilidad de los datos con H₀ bajo los supuestos de la prueba. Ni el valor p ni α indican la probabilidad de que H₀ sea verdadera.</p><button class="copy" type="button">Copiar código</button><pre><code>p_ejemplo &lt;- 0.07
+alpha &lt;- c(0.01, 0.05, 0.10)
+print(data.frame(alpha, valor_p = p_ejemplo, rechazo = p_ejemplo &lt; alpha))</code></pre>
+<details class="solution"><summary>Salida de referencia de R</summary><pre>alpha valor_p rechazo
+1  0.01    0.07   FALSE
+2  0.05    0.07   FALSE
+3  0.10    0.07    TRUE</pre></details>
+<figure class="demo" data-test="3">
+<figcaption>Explora la región de rechazo</figcaption>
+<div class="controls" role="group" aria-label="Nivel de significancia">
+<button type="button" data-alpha="0">1%</button><button type="button" data-alpha="1">5%</button><button type="button" data-alpha="2">10%</button>
+</div><svg viewBox="0 0 640 115" role="img" aria-label="Estadístico observado y regiones de rechazo"></svg><p aria-live="polite"></p></figure><h4>Tu turno</h4><p>Predice la decisión para el mismo valor p = 0.07 al 1%, al 5% y al 10%. Luego cambia los botones y verifica tu respuesta. ¿Un rechazo al 1% también sería un rechazo al 5%?</p>
+<details class="solution"><summary>Ver solución</summary><p>Con p = 0.07 se rechaza solo al 10%. Un resultado que rechaza al 1% también rechaza al 5% y al 10% con la misma prueba. En esas tres decisiones cambia el criterio de rechazo; el valor p sigue siendo el mismo. El ejemplo fija 0.07 para practicar la lectura del umbral.</p><button class="copy" type="button">Copiar código</button><pre><code>print(0.07 &lt; c(0.01, 0.05, 0.10))
+print(0.008 &lt; c(0.01, 0.05, 0.10))</code></pre></details>
+</div></details></article><article class="slide" id="lamina-04"><details>
+<summary class="slide-head">Prueba F conjunta y global<span>LÁMINA 04 · 6 min</span></summary>
 <div class="slide-body"><p>Al 1%, prueba H₀: las pendientes de exper y tenure son ambas cero. El modelo restringido conserva educ. q cuenta las restricciones y gl son los grados de libertad residuales del modelo completo. SCR significa suma de cuadrados residuales (SSR en el enunciado oficial).</p><button class="copy" type="button">Copiar código</button><pre><code>restringido &lt;- lm(wage ~ educ, data = datos)
 q &lt;- df.residual(restringido) - gl
 scr_r &lt;- sum(resid(restringido)^2)
@@ -96,8 +110,8 @@ k &lt;- length(coef(completo)) - 1
 F_global &lt;- (r2_c / k) / ((1 - r2_c) / gl)
 print(c(F_global = F_global, critico_1pct = qf(0.99, k, gl)))
 print(summary(completo)$fstatistic)</code></pre></details>
-</div></details></article><article class="slide" id="lamina-04"><details>
-<summary class="slide-head">Consistencia y variable omitida con wage1<span>LÁMINA 04 · 7 min</span></summary>
+</div></details></article><article class="slide" id="lamina-05"><details>
+<summary class="slide-head">Consistencia y variable omitida con wage1<span>LÁMINA 05 · 6 min</span></summary>
 <div class="slide-body"><p>Toma repetidamente muestras con reemplazo de wage1. Compara la pendiente de educ en wage ~ educ y en wage ~ educ + exper. Cada modelo tiene su propia pendiente de referencia, calculada con toda la base. Observa cómo las estimaciones se concentran alrededor de referencias distintas al aumentar n. Es un ejercicio sobre la población empírica y proyecciones lineales.</p><button class="copy" type="button">Copiar código</button><pre><code>set.seed(77)
 pendientes &lt;- function(base) {
   c(simple = unname(coef(lm(wage ~ educ, data = base))[&quot;educ&quot;]),
@@ -130,8 +144,8 @@ b_exper &lt;- coef(lm(wage ~ educ + exper, data = datos))[&quot;exper&quot;]
 d_educ &lt;- coef(lm(exper ~ educ, data = datos))[&quot;educ&quot;]
 print(c(simple = referencia[[&quot;simple&quot;]],
         por_formula = referencia[[&quot;con_exper&quot;]] + b_exper * d_educ))</code></pre></details>
-</div></details></article><article class="slide" id="lamina-05"><details>
-<summary class="slide-head">Normalidad asintótica y nivel nominal del 5%<span>LÁMINA 05 · 7 min</span></summary>
+</div></details></article><article class="slide" id="lamina-06"><details>
+<summary class="slide-head">Normalidad asintótica y nivel nominal del 5%<span>LÁMINA 06 · 6 min</span></summary>
 <div class="slide-body"><p>Remuestreamos pares de wage1. Para contar falsos rechazos, restamos de wage la pendiente observada por educ, centrada en la media de educ. Así construimos una respuesta con pendiente cero en la población empírica. La base original se conserva. Compara el estadístico estandarizado con la normal y las tasas de rechazo con α = 0.05.</p><button class="copy" type="button">Copiar código</button><pre><code>set.seed(98)
 x &lt;- datos$educ
 y &lt;- datos$wage
@@ -178,5 +192,5 @@ for (j in c(1, 3)) {
 par(mfrow = c(1, 1))
 print(qnorm(c(0.05, 0.95, 0.025, 0.975)))</code></pre></details>
 </div></details></article></div></main></div>
-<script id="estadisticos" type="application/json">[1.8528490632370636, 7.820361431666077, 53.30989297251966, 0.06446817821367586, 2.9345274439271346e-14, 8.564877789562246e-22, 2.5852804857019285, 4.646037764232906, 1.9645189418327167, 3.012990600013879, 1.6477779439123001, 2.3127719205143054]</script>
+<script id="estadisticos" type="application/json">[1.8528490632370636, 7.820361431666077, 53.30989297251966, 0.06446817821367586, 2.9345274439271346e-14, 8.564877789562246e-22, 2.5852804857019285, 4.646037764232906, 1.9645189418327167, 3.012990600013879, 1.6477779439123001, 2.3127719205143054, 1.815634954452072]</script>
 <script src="interactivos.js"></script></body></html>

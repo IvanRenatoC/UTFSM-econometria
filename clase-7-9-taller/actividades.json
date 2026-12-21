@@ -10,12 +10,21 @@
   ],
   [
     "Prueba t individual con wage1",
-    7,
-    "wage1 reúne 526 personas de la CPS de EE. UU. de 1976. wage es el salario por hora en dólares, educ son años de educación, exper son años de experiencia potencial y tenure son años con el empleador actual. En Pr(>|t|), compara cada valor p con α = 0.10. El selector muestra cómo cambia la decisión al mover el umbral.",
-    "if (!requireNamespace(\"wooldridge\", quietly = TRUE)) {\n  install.packages(\"wooldridge\", repos = \"https://cloud.r-project.org/\")\n}\ndatos <- wooldridge::wage1[, c(\"wage\", \"educ\", \"exper\", \"tenure\")]\ndatos <- na.omit(datos)\nhead(datos)\n\ncompleto <- lm(wage ~ educ + exper + tenure, data = datos)\ntabla <- coef(summary(completo))\nprint(tabla)\nprint(cor(datos$exper, datos$tenure))\ngl <- df.residual(completo)\nt_a <- tabla[\"exper\", \"t value\"]\nt_b <- tabla[\"tenure\", \"t value\"]\np_a <- tabla[\"exper\", \"Pr(>|t|)\"]\np_b <- tabla[\"tenure\", \"Pr(>|t|)\"]",
+    6,
+    "wage1 reúne 526 personas de la CPS de EE. UU. de 1976. wage es el salario por hora en dólares, educ son años de educación, exper son años de experiencia potencial y tenure son años con el empleador actual. En Pr(>|t|), compara cada valor p con α = 0.10. El selector muestra cómo cambia la decisión al mover el umbral. Si wooldridge ya está instalado, comienza en la línea datos <-.",
+    "install.packages(\"wooldridge\", repos = \"https://cloud.r-project.org/\")\ndatos <- wooldridge::wage1[, c(\"wage\", \"educ\", \"exper\", \"tenure\")]\ndatos <- na.omit(datos)\nhead(datos)\n\ncompleto <- lm(wage ~ educ + exper + tenure, data = datos)\ntabla <- coef(summary(completo))\nprint(tabla)\nprint(cor(datos$exper, datos$tenure))\ngl <- df.residual(completo)\nt_a <- tabla[\"exper\", \"t value\"]\nt_b <- tabla[\"tenure\", \"t value\"]\np_a <- tabla[\"exper\", \"Pr(>|t|)\"]\np_b <- tabla[\"tenure\", \"Pr(>|t|)\"]",
     "Ubica los errores estándar y los valores p. Al 10%, ¿qué decides para exper y tenure? ¿Qué variables quedan fijas en cada comparación?",
     "print(c(rechazo_exper = p_a < 0.10, rechazo_tenure = p_b < 0.10))\nprint(abs(c(t_a, t_b)) > qt(1 - 0.10 / 2, gl))",
     "La fila de exper prueba si su pendiente es cero manteniendo fijas educación y antigüedad. La fila de tenure prueba su propia pendiente manteniendo fijas educación y experiencia. Usa la correlación para comentar si estos regresores podrían ser difíciles de distinguir. Las pruebas t de summary() usan los errores estándar clásicos."
+  ],
+  [
+    "¿Qué cambia al subir el nivel de significación?",
+    3,
+    "El valor p se calcula con los datos y se mantiene fijo cuando cambias α. Tú eliges α antes de mirar los resultados. Subir α del 5% al 10% facilita rechazar H₀ y aumenta el riesgo permitido de rechazarla cuando es verdadera (error tipo I). Bajar α del 5% al 1% exige más evidencia para rechazar. Un valor p menor indica mayor incompatibilidad de los datos con H₀ bajo los supuestos de la prueba. Ni el valor p ni α indican la probabilidad de que H₀ sea verdadera.",
+    "p_ejemplo <- 0.07\nalpha <- c(0.01, 0.05, 0.10)\nprint(data.frame(alpha, valor_p = p_ejemplo, rechazo = p_ejemplo < alpha))",
+    "Predice la decisión para el mismo valor p = 0.07 al 1%, al 5% y al 10%. Luego cambia los botones y verifica tu respuesta. ¿Un rechazo al 1% también sería un rechazo al 5%?",
+    "print(0.07 < c(0.01, 0.05, 0.10))\nprint(0.008 < c(0.01, 0.05, 0.10))",
+    "Con p = 0.07 se rechaza solo al 10%. Un resultado que rechaza al 1% también rechaza al 5% y al 10% con la misma prueba. En esas tres decisiones cambia el criterio de rechazo; el valor p sigue siendo el mismo. El ejemplo fija 0.07 para practicar la lectura del umbral."
   ],
   [
     "Prueba F conjunta y global",
@@ -28,7 +37,7 @@
   ],
   [
     "Consistencia y variable omitida con wage1",
-    7,
+    6,
     "Toma repetidamente muestras con reemplazo de wage1. Compara la pendiente de educ en wage ~ educ y en wage ~ educ + exper. Cada modelo tiene su propia pendiente de referencia, calculada con toda la base. Observa cómo las estimaciones se concentran alrededor de referencias distintas al aumentar n. Es un ejercicio sobre la población empírica y proyecciones lineales.",
     "set.seed(77)\npendientes <- function(base) {\n  c(simple = unname(coef(lm(wage ~ educ, data = base))[\"educ\"]),\n    con_exper = unname(coef(lm(wage ~ educ + exper, data = base))[\"educ\"]))\n}\nreferencia <- pendientes(datos)\nprint(referencia)\ntamanos <- c(40, 160, 640)\ntabla_consistencia <- do.call(rbind, lapply(tamanos, function(n) {\n  b <- replicate(350, {\n    filas <- sample.int(nrow(datos), n, replace = TRUE)\n    pendientes(datos[filas, ])\n  })\n  c(n = n, media_simple = mean(b[\"simple\", ]), de_simple = sd(b[\"simple\", ]),\n    media_con_exper = mean(b[\"con_exper\", ]), de_con_exper = sd(b[\"con_exper\", ]))\n}))\nprint(round(tabla_consistencia, 4))",
     "Compara las desviaciones al cuadruplicar n. Estima el tamaño requerido para una desviación de 0.01 en el modelo simple. Usa la fórmula de variable omitida para reconstruir la pendiente simple.",
@@ -37,7 +46,7 @@
   ],
   [
     "Normalidad asintótica y nivel nominal del 5%",
-    7,
+    6,
     "Remuestreamos pares de wage1. Para contar falsos rechazos, restamos de wage la pendiente observada por educ, centrada en la media de educ. Así construimos una respuesta con pendiente cero en la población empírica. La base original se conserva. Compara el estadístico estandarizado con la normal y las tasas de rechazo con α = 0.05.",
     "set.seed(98)\nx <- datos$educ\ny <- datos$wage\nb_obs <- cov(x, y) / var(x)\ny_nula <- y - b_obs * (x - mean(x))\nprint(c(pendiente_original = b_obs, pendiente_nula = cov(x, y_nula) / var(x)))\n\nestadistico <- function(n) {\n  i <- sample.int(length(x), n, replace = TRUE)\n  xc <- x[i] - mean(x[i])\n  yc <- y_nula[i] - mean(y_nula[i])\n  sxx <- sum(xc^2)\n  if (sxx == 0) return(NA_real_)\n  b <- sum(xc * yc) / sxx\n  error <- yc - b * xc\n  # Error estándar robusto a heterocedasticidad (HC1).\n  ee <- sqrt(n / (n - 2) * sum((xc * error)^2)) / sxx\n  if (ee == 0) return(NA_real_)\n  b / ee\n}\n\nn_normal <- c(20, 80, 320)\nz <- lapply(n_normal, function(n) replicate(1000, estadistico(n)))\nalpha <- 0.05\ntasas <- t(vapply(z, function(v) {\n  c(izquierda = mean(v < qnorm(alpha), na.rm = TRUE),\n    derecha = mean(v > qnorm(1 - alpha), na.rm = TRUE),\n    bilateral = mean(abs(v) > qnorm(1 - alpha / 2), na.rm = TRUE))\n}, numeric(3)))\nprint(data.frame(n = n_normal, tasas))",
     "¿Cuál de las tres tasas se acerca al 5% al aumentar n? Compara las formas del estadístico para n = 20 y n = 320.",
