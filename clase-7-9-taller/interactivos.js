@@ -48,3 +48,16 @@ for (const figure of document.querySelectorAll('[data-test]')) {
   buttons.forEach((button, i) => button.addEventListener('click', () => draw(i)));
   draw(isF ? 0 : test === 3 ? 1 : 2);
 }
+
+for (const example of document.querySelectorAll('[data-consistencia]')) {
+  const buttons = [...example.querySelectorAll('button[aria-controls]')];
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const option of buttons) {
+        const selected = option === button;
+        option.setAttribute('aria-pressed', String(selected));
+        document.getElementById(option.getAttribute('aria-controls')).hidden = !selected;
+      }
+    });
+  }
+}

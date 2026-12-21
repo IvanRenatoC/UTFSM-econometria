@@ -24,6 +24,41 @@ slides = []
 def block(code):
     return '<button class="copy" type="button">Copiar código</button><pre><code>' + e(code) + '</code></pre>'
 
+def consistency_demo(code):
+    reference_simple, reference_exper, *rows = results['consistency']
+    buttons, panels = [], []
+    previous_sd = None
+    def number(value):
+        return f'{value:.3f}'.replace('.', ',')
+    for i, (n, mean_simple, sd_simple, mean_exper, sd_exper) in enumerate(zip(
+            rows[::5], rows[1::5], rows[2::5], rows[3::5], rows[4::5])):
+        n = int(n)
+        panel = f'consistencia-n{n}'
+        buttons.append(f'<button type="button" aria-controls="{panel}" aria-pressed="{str(i == 0).lower()}">n = {n}</button>')
+        rows_text = ''.join(
+            f'<tr><th scope="row">{model}</th><td>{number(reference)}</td><td>{number(mean)}</td><td>{number(sd)}</td></tr>'
+            for model, reference, mean, sd in (
+                ('Solo educación', reference_simple, mean_simple, sd_simple),
+                ('Educación y experiencia', reference_exper, mean_exper, sd_exper)))
+        precision = (f'La desviación del modelo simple es {number(sd_simple)}. Predice cuánto valdría la mitad antes de cuadruplicar n.'
+                     if previous_sd is None else
+                     f'Al pasar de {n // 4} a {n} filas, la desviación del modelo simple baja de {number(previous_sd)} a {number(sd_simple)}. Si se redujera exactamente a la mitad, sería {number(previous_sd / 2)}.')
+        panels.append(f"""<div id="{panel}"{' hidden' if i else ''}>
+<h4>350 repeticiones con {n} filas por muestra</h4>
+<div style="overflow-x: auto"><table><caption>Pendiente de educación en USD por hora por año adicional</caption>
+<thead><tr><th>Modelo</th><th>Referencia</th><th>Media</th><th>Desv. estándar</th></tr></thead>
+<tbody>{rows_text}</tbody></table></div>
+<p><strong>Centro de las estimaciones.</strong> La media del modelo simple está a {number(abs(mean_simple - reference_simple))} de su referencia y la del modelo con experiencia a {number(abs(mean_exper - reference_exper))} de la suya. Compara cada media con la referencia de su propia fila.</p>
+<p><strong>Precisión al aumentar n.</strong> {precision} La desviación mide cuánto cambia la pendiente entre sorteos.</p>
+<p><strong>Variable omitida.</strong> Las referencias de los dos modelos están separadas por {number(abs(reference_simple - reference_exper))}. Ganar precisión al aumentar n no borra esa diferencia. Las referencias describen dos asociaciones en wage1.</p></div>""")
+        previous_sd = sd_simple
+    return f"""<section class="demo" data-consistencia>
+<div class="controls" role="group" aria-label="Tamaño de cada muestra">{''.join(buttons)}</div>
+<div aria-live="polite">{''.join(panels)}</div></section>
+<details class="solution"><summary>Simulación</summary>
+<p>El primer <code>for</code> recorre los tamaños de muestra. Para cada tamaño, el segundo <code>for</code> repite el sorteo 350 veces. En cada vuelta ajustas los dos modelos y guardas sus pendientes en dos vectores. Al terminar calculas la media y la desviación estándar de cada vector.</p>
+{block(code)}</details>"""
+
 for i, (name, minutes, explanation, code, exercise, solution, answer) in enumerate(activities, 1):
     anchor = f'lamina-{i:02}'
     agenda.append(f'<li><a href="#{anchor}">{elapsed}–{elapsed+minutes} min · {e(name)}</a></li>')
@@ -43,7 +78,9 @@ for i, (name, minutes, explanation, code, exercise, solution, answer) in enumera
 </div><svg viewBox="0 0 640 115" role="img" aria-label="Estadístico observado y regiones de rechazo"></svg><p aria-live="polite"></p></figure>'''
     output = f'<details class="solution"><summary>Salida de referencia de R</summary><pre>{e(results["output"][i-1].strip())}</pre></details>'
     worked_example = block(code) + output
-    if i >= 5:
+    if i == 5:
+        worked_example = consistency_demo(code)
+    if i == 6:
         worked_example = (f'<h4>Resultados para comentar</h4><pre>{e(results["output"][i-1].strip())}</pre>'
                           f'<details class="solution"><summary>Ver código del remuestreo</summary>{block(code)}</details>')
     slides.append(f'''<article class="slide" id="{anchor}"><details>
