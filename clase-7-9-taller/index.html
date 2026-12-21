@@ -108,7 +108,7 @@ print(c(F_global = F_global, critico_1pct = qf(0.99, k, gl)))
 print(summary(completo)$fstatistic)</code></pre></details>
 </div></details></article><article class="slide" id="lamina-05"><details>
 <summary class="slide-head">Consistencia y variable omitida con wage1<span>LÁMINA 05 · 6 min</span></summary>
-<div class="slide-body"><p>En la pregunta de consistencia del taller te pedirán leer qué pasa con el promedio y la dispersión al aumentar n. Aquí practicamos esa lectura con wage1. Para cada tamaño, repetimos 350 veces el mismo procedimiento: sorteamos filas completas con reemplazo, estimamos los dos modelos en esas mismas filas y guardamos sus pendientes de educación. Los valores de referencia salen de ajustar ambos modelos a las 526 filas originales.</p><section class="demo" data-consistencia>
+<div class="slide-body"><p>Con wage1, tomamos muestras con reemplazo y ajustamos dos modelos de salario. Uno usa educación y el otro incorpora también experiencia. Repetimos el sorteo 350 veces para cada tamaño de muestra. La tabla resume las pendientes de educación obtenidas en esos sorteos y muestra como referencia las pendientes calculadas con la base completa.</p><section class="demo" data-consistencia>
 <div class="controls" role="group" aria-label="Tamaño de cada muestra"><button type="button" aria-controls="consistencia-n40" aria-pressed="true">n = 40</button><button type="button" aria-controls="consistencia-n160" aria-pressed="false">n = 160</button><button type="button" aria-controls="consistencia-n640" aria-pressed="false">n = 640</button></div>
 <div aria-live="polite"><div id="consistencia-n40">
 <h4>350 repeticiones con 40 filas por muestra</h4>
@@ -116,21 +116,21 @@ print(summary(completo)$fstatistic)</code></pre></details>
 <thead><tr><th>Modelo</th><th>Referencia</th><th>Media</th><th>Desv. estándar</th></tr></thead>
 <tbody><tr><th scope="row">Solo educación</th><td>0,541</td><td>0,592</td><td>0,251</td></tr><tr><th scope="row">Educación y experiencia</th><td>0,644</td><td>0,689</td><td>0,259</td></tr></tbody></table></div>
 <p><strong>Centro de las estimaciones.</strong> La media del modelo simple está a 0,050 de su referencia y la del modelo con experiencia a 0,044 de la suya. Compara cada media con la referencia de su propia fila.</p>
-<p><strong>Precisión al aumentar n.</strong> La desviación del modelo simple es 0,251. Predice cuánto valdría la mitad antes de cuadruplicar n. La desviación mide cuánto cambia la pendiente entre sorteos.</p>
+<p><strong>Precisión al aumentar n.</strong> La desviación del modelo simple es 0,251. La desviación mide cuánto cambia la pendiente entre sorteos.</p>
 <p><strong>Variable omitida.</strong> Las referencias de los dos modelos están separadas por 0,103. Ganar precisión al aumentar n no borra esa diferencia. Las referencias describen dos asociaciones en wage1.</p></div><div id="consistencia-n160" hidden>
 <h4>350 repeticiones con 160 filas por muestra</h4>
 <div style="overflow-x: auto"><table><caption>Pendiente de educación en USD por hora por año adicional</caption>
 <thead><tr><th>Modelo</th><th>Referencia</th><th>Media</th><th>Desv. estándar</th></tr></thead>
 <tbody><tr><th scope="row">Solo educación</th><td>0,541</td><td>0,544</td><td>0,123</td></tr><tr><th scope="row">Educación y experiencia</th><td>0,644</td><td>0,646</td><td>0,127</td></tr></tbody></table></div>
 <p><strong>Centro de las estimaciones.</strong> La media del modelo simple está a 0,003 de su referencia y la del modelo con experiencia a 0,002 de la suya. Compara cada media con la referencia de su propia fila.</p>
-<p><strong>Precisión al aumentar n.</strong> Al pasar de 40 a 160 filas, la desviación del modelo simple baja de 0,251 a 0,123. Si se redujera exactamente a la mitad, sería 0,126. La desviación mide cuánto cambia la pendiente entre sorteos.</p>
+<p><strong>Precisión al aumentar n.</strong> Al pasar de 40 a 160 filas, la desviación del modelo simple baja de 0,251 a 0,123. La desviación mide cuánto cambia la pendiente entre sorteos.</p>
 <p><strong>Variable omitida.</strong> Las referencias de los dos modelos están separadas por 0,103. Ganar precisión al aumentar n no borra esa diferencia. Las referencias describen dos asociaciones en wage1.</p></div><div id="consistencia-n640" hidden>
 <h4>350 repeticiones con 640 filas por muestra</h4>
 <div style="overflow-x: auto"><table><caption>Pendiente de educación en USD por hora por año adicional</caption>
 <thead><tr><th>Modelo</th><th>Referencia</th><th>Media</th><th>Desv. estándar</th></tr></thead>
 <tbody><tr><th scope="row">Solo educación</th><td>0,541</td><td>0,544</td><td>0,057</td></tr><tr><th scope="row">Educación y experiencia</th><td>0,644</td><td>0,648</td><td>0,058</td></tr></tbody></table></div>
 <p><strong>Centro de las estimaciones.</strong> La media del modelo simple está a 0,002 de su referencia y la del modelo con experiencia a 0,004 de la suya. Compara cada media con la referencia de su propia fila.</p>
-<p><strong>Precisión al aumentar n.</strong> Al pasar de 160 a 640 filas, la desviación del modelo simple baja de 0,123 a 0,057. Si se redujera exactamente a la mitad, sería 0,061. La desviación mide cuánto cambia la pendiente entre sorteos.</p>
+<p><strong>Precisión al aumentar n.</strong> Al pasar de 160 a 640 filas, la desviación del modelo simple baja de 0,123 a 0,057. La desviación mide cuánto cambia la pendiente entre sorteos.</p>
 <p><strong>Variable omitida.</strong> Las referencias de los dos modelos están separadas por 0,103. Ganar precisión al aumentar n no borra esa diferencia. Las referencias describen dos asociaciones en wage1.</p></div></div></section>
 <details class="solution"><summary>Simulación</summary>
 <p>El primer <code>for</code> recorre los tamaños de muestra. Para cada tamaño, el segundo <code>for</code> repite el sorteo 350 veces. En cada vuelta ajustas los dos modelos y guardas sus pendientes en dos vectores. Al terminar calculas la media y la desviación estándar de cada vector.</p>
@@ -162,15 +162,8 @@ for (j in seq_along(tamanos)) {
   tabla_consistencia[j, &quot;de_con_exper&quot;] &lt;- sd(b_con_exper)
 }
 print(round(tabla_consistencia, 4))</code></pre></details>
-<h4>Tu turno</h4><p>Antes de elegir n = 640, usa la desviación del modelo simple en n = 160 para anticipar cuánto debería dar si se redujera a la mitad. Comprueba qué tan cerca estuvo tu predicción. Luego proyecta el n necesario para una desviación de 0.01 y reconstruye la pendiente simple con la fórmula de variable omitida.</p>
-<details class="solution"><summary>Ver solución</summary><p>La desviación se reduce aproximadamente a la mitad al cuadruplicar n si sigue el patrón 1/√n. Una diferencia pequeña entre la media de las repeticiones y su referencia indica poco sesgo en ese tamaño para esa referencia. Menor dispersión y medias próximas a la referencia al crecer n ilustran consistencia respecto a la base usada. Si cambia la pendiente al omitir experiencia, aumentar n no elimina esa diferencia entre modelos. La proyección para una desviación de 0.01 usa la última desviación observada y el patrón 1/√n, así que es aproximada.</p><button class="copy" type="button">Copiar código</button><pre><code>de_por_raiz_n &lt;- tabla_consistencia[, &quot;de_simple&quot;] * sqrt(tamanos)
-print(de_por_raiz_n)
-print(ceiling((tail(de_por_raiz_n, 1) / 0.01)^2))
-
-b_exper &lt;- coef(lm(wage ~ educ + exper, data = datos))[&quot;exper&quot;]
-d_educ &lt;- coef(lm(exper ~ educ, data = datos))[&quot;educ&quot;]
-print(c(simple = referencia[[&quot;simple&quot;]],
-        por_formula = referencia[[&quot;con_exper&quot;]] + b_exper * d_educ))</code></pre></details>
+<h4>Tu turno</h4><p>Elige un tamaño de muestra y redacta una frase que explique qué representa la pendiente media de educación en el modelo que incluye experiencia. Indica las unidades y qué variable se mantiene fija.</p>
+<details class="solution"><summary>Ver solución</summary><p>La pendiente media resume la diferencia estimada en el salario por hora, en dólares, asociada con un año adicional de educación para personas con la misma experiencia potencial. Es un promedio de los ajustes hechos en los sorteos de wage1.</p><button class="copy" type="button">Copiar código</button><pre><code>print(tabla_consistencia[, c(&quot;n&quot;, &quot;media_con_exper&quot;)])</code></pre></details>
 </div></details></article><article class="slide" id="lamina-06"><details>
 <summary class="slide-head">Normalidad asintótica y nivel nominal del 5%<span>LÁMINA 06 · 6 min</span></summary>
 <div class="slide-body"><p>Remuestreamos pares de wage1. Para contar falsos rechazos, restamos de wage la pendiente observada por educ, centrada en la media de educ. Así construimos una respuesta con pendiente cero en la población empírica. La base original se conserva. Compara el estadístico estandarizado con la normal y las tasas de rechazo con α = 0.05. En clase, lee primero la tabla: cada tasa es la fracción de falsos rechazos para ese tamaño y tipo de prueba.</p><h4>Resultados para comentar</h4><pre>pendiente_original     pendiente_nula
