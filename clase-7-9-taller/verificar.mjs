@@ -10,12 +10,12 @@ try {
  const output=[];
  for(const a of activities) {
   // La copia del repositorio permite verificar sin instalar paquetes.
-  const code = a[3].replace(/if \(!requireNamespace[\s\S]*?datos <- wooldridge::wage1\[/,
-    'datos <- read.csv("/tmp/wage1.csv")[');
+  const code = a[3].split('\n').filter(line => !line.startsWith('install.packages('))
+    .join('\n').replace('wooldridge::wage1', 'read.csv("/tmp/wage1.csv")');
   output.push(await r.evalRString('paste(capture.output({'+code+'\n}), collapse="\\n")'));
   await r.evalRVoid(a[5]);
  }
  await r.evalRVoid('stopifnot(nrow(datos)==526, q==2, isTRUE(all.equal(F_scr, anova(restringido, completo)$F[2])), isTRUE(all.equal(F_scr,F_r2)), p_F < .01, abs(cov(x,y_nula)/var(x)) < 1e-10, all(is.finite(tasas))); dev.off()');
- const numeric=await (await r.evalR('c(t_a,t_b,F_scr,p_a,p_b,p_F,unlist(lapply(c(.01,.05,.1),function(a)c(qt(1-a/2,gl),qf(1-a,q,gl)))))')).toArray();
+ const numeric=await (await r.evalR('c(t_a,t_b,F_scr,p_a,p_b,p_F,unlist(lapply(c(.01,.05,.1),function(a)c(qt(1-a/2,gl),qf(1-a,q,gl)))),qt(1-p_ejemplo/2,gl))')).toArray();
  await fs.writeFile('clase-7-9-taller/resultados.json',JSON.stringify({output,numeric},null,2)+'\n');
 } finally {await r.close()}

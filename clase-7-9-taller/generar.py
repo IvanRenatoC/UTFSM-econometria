@@ -6,7 +6,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parent
 activities = json.loads((root / 'actividades.json').read_text())
 results = json.loads((root / 'resultados.json').read_text())
-title = 'Preparación del Taller 1 · Inferencia en R'
+title = 'Inferencia estadística aplicada en R'
 official = 'https://hizocar.github.io/econometria-usm/evaluaciones/taller1/'
 intro = 'En 30 minutos practicaremos cómo calcular e interpretar el test F, la consistencia y la normalidad asintótica. Después dispondrás de 60 minutos para el Taller 1 oficial. Los ejemplos usan wage1, del libro de Wooldridge. Cargarás la base una sola vez y reutilizarás sus filas. En Colab, utiliza el kernel R y ejecuta las celdas en orden.'
 e = html.escape
@@ -34,8 +34,9 @@ for i, (name, minutes, explanation, code, exercise, solution, answer) in enumera
     cell('markdown', f'### Solución\n\n{answer}')
     cell('code', solution)
     demo = ''
-    if i in (2, 3):
-        demo = f'''<figure class="demo" data-test="{0 if i == 2 else 2}">
+    if i in (2, 3, 4):
+        test = {2: 0, 3: 3, 4: 2}[i]
+        demo = f'''<figure class="demo" data-test="{test}">
 <figcaption>Explora la región de rechazo</figcaption>
 <div class="controls" role="group" aria-label="Nivel de significancia">
 <button type="button" data-alpha="0">1%</button><button type="button" data-alpha="1">5%</button><button type="button" data-alpha="2">10%</button>
@@ -58,8 +59,8 @@ previous = (root.parent / 'clase-6-taller/index.html').read_text()
 head = previous.split('<main id="inicio">', 1)[0]
 head = head.replace('Clase 6 · Interpretación de modelos en R · UTFSM', title)
 head = head.replace('href="taller6.css"', 'href="../clase-6-taller/taller6.css"')
-head = head.replace('<a href="#inicio" aria-current="page">Clase 6</a>', '<a href="../clase-6-taller/">Clase 6</a><a href="#inicio" aria-current="page">Taller 1</a>')
-head = head.replace('<a href="#inicio" aria-current="page">Clase 6 · Interpretación de modelos</a>', '<a href="../clase-6-taller/">Clase 6 · Interpretación de modelos</a><a href="#inicio" aria-current="page">Preparación del Taller 1</a>')
+head = head.replace('<a href="#inicio" aria-current="page">Clase 6</a>', '<a href="../clase-6-taller/">Clase 6</a><a href="#inicio" aria-current="page">Inferencia en R</a>')
+head = head.replace('<a href="#inicio" aria-current="page">Clase 6 · Interpretación de modelos</a>', '<a href="../clase-6-taller/">Clase 6 · Interpretación de modelos</a><a href="#inicio" aria-current="page">Inferencia estadística aplicada</a>')
 page = head + f'''<main id="inicio"><div class="hero"><h1>{title}</h1>
 <div class="session-meta"><span>Taller presencial</span><span>30 min de preparación</span><span>60 min de evaluación</span></div><p>{intro}</p>
 <div class="downloads"><a href="clase-taller-7-9.ipynb" download>Descargar notebook R</a>

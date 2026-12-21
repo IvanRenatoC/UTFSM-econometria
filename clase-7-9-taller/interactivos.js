@@ -22,8 +22,8 @@ for (const button of document.querySelectorAll('.copy')) {
 for (const figure of document.querySelectorAll('[data-test]')) {
   const test = Number(figure.dataset.test);
   const isF = test === 2;
-  const observed = values[test];
-  const p = values[3 + test];
+  const observed = test === 3 ? values[12] : values[test];
+  const p = test === 3 ? 0.07 : values[3 + test];
   const buttons = [...figure.querySelectorAll('button')];
   function draw(index) {
     const alpha = [0.01, 0.05, 0.1][index];
@@ -46,5 +46,5 @@ for (const figure of document.querySelectorAll('[data-test]')) {
     buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
   }
   buttons.forEach((button, i) => button.addEventListener('click', () => draw(i)));
-  draw(isF ? 0 : 2);
+  draw(isF ? 0 : test === 3 ? 1 : 2);
 }
