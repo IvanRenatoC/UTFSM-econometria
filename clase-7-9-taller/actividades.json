@@ -10,7 +10,7 @@
   ],
   [
     "Prueba t individual con wage1",
-    6,
+    5,
     "wage1 reúne 526 personas de la CPS de EE. UU. de 1976. wage es el salario por hora en dólares, educ son años de educación, exper son años de experiencia potencial y tenure son años con el empleador actual. En Pr(>|t|), compara cada valor p con α = 0.10. El selector muestra cómo cambia la decisión al mover el umbral. Si wooldridge ya está instalado, comienza en la línea datos <-.",
     "install.packages(\"wooldridge\", repos = \"https://cloud.r-project.org/\")\ndatos <- wooldridge::wage1[, c(\"wage\", \"educ\", \"exper\", \"tenure\")]\ndatos <- na.omit(datos)\nhead(datos)\n\ncompleto <- lm(wage ~ educ + exper + tenure, data = datos)\ntabla <- coef(summary(completo))\nprint(tabla)\nprint(cor(datos$exper, datos$tenure))\ngl <- df.residual(completo)\nt_a <- tabla[\"exper\", \"t value\"]\nt_b <- tabla[\"tenure\", \"t value\"]\np_a <- tabla[\"exper\", \"Pr(>|t|)\"]\np_b <- tabla[\"tenure\", \"Pr(>|t|)\"]",
     "Ubica los errores estándar y los valores p. Al 10%, ¿qué decides para exper y tenure? ¿Qué variables quedan fijas en cada comparación?",
@@ -27,8 +27,17 @@
     "Con p = 0.07 se rechaza solo al 10%. Un resultado que rechaza al 1% también rechaza al 5% y al 10% con la misma prueba. En esas tres decisiones cambia el criterio de rechazo; el valor p sigue siendo el mismo. El ejemplo fija 0.07 para practicar la lectura del umbral."
   ],
   [
+    "Una cola o dos colas: cómo orientar la prueba",
+    3,
+    "La pregunta de investigación fija la alternativa antes de mirar los datos. Si preguntas si la pendiente es menor que cero, la alternativa es β₁ < 0 y buscas un estadístico muy negativo. Si preguntas si es mayor que cero, usas β₁ > 0 y buscas un estadístico muy positivo. Si preguntas si es distinta de cero, usas β₁ ≠ 0 y consideras ambos extremos.",
+    "alpha <- 0.05\nqnorm(alpha)          # Izquierda: rechaza si z es menor\nqnorm(1 - alpha)      # Derecha: rechaza si z es mayor\nqnorm(c(alpha / 2, 1 - alpha / 2))  # Bilateral: fuera del intervalo",
+    "Si z = −1.8 y α = 0.05, ¿qué decisión resulta en cada prueba? Usa los umbrales de la tabla.",
+    "z_ejemplo <- -1.8\nc(izquierda = z_ejemplo < qnorm(0.05),\n  derecha = z_ejemplo > qnorm(0.95),\n  bilateral = abs(z_ejemplo) > qnorm(0.975))",
+    "Solo se rechaza en la prueba de cola izquierda. −1.8 es menor que −1.645 y queda entre −1.960 y 1.960. Estos umbrales corresponden a la normal estándar. Para una prueba t, usa qt() con los grados de libertad correspondientes."
+  ],
+  [
     "Prueba F conjunta y global",
-    6,
+    5,
     "Al 1%, prueba H₀: las pendientes de exper y tenure son ambas cero. El modelo restringido conserva educ. q cuenta las restricciones y gl son los grados de libertad residuales del modelo completo. SCR significa suma de cuadrados residuales (SSR en el enunciado oficial).",
     "restringido <- lm(wage ~ educ, data = datos)\nq <- df.residual(restringido) - gl\nscr_r <- sum(resid(restringido)^2)\nscr_c <- sum(resid(completo)^2)\nr2_r <- summary(restringido)$r.squared\nr2_c <- summary(completo)$r.squared\n\nF_scr <- ((scr_r - scr_c) / q) / (scr_c / gl)\nF_r2 <- ((r2_c - r2_r) / q) / ((1 - r2_c) / gl)\np_F <- pf(F_scr, q, gl, lower.tail = FALSE)\nprint(c(F_scr = F_scr, F_r2 = F_r2, gl1 = q, gl2 = gl,\n        critico_1pct = qf(0.99, q, gl), valor_p = p_F))\nprint(anova(restringido, completo))",
     "Prueba si educ aporta al modelo que ya incluye exper y tenure. Luego calcula el F global. ¿Responden la misma pregunta el F conjunto y dos pruebas t por separado?",
@@ -46,7 +55,7 @@
   ],
   [
     "Normalidad asintótica y nivel nominal del 5%",
-    6,
+    5,
     "Remuestreamos pares de wage1. Para contar falsos rechazos, restamos de wage la pendiente observada por educ, centrada en la media de educ. Así construimos una respuesta con pendiente cero en la población empírica. La base original se conserva. Compara el estadístico estandarizado con la normal y las tasas de rechazo con α = 0.05. En clase, lee primero la tabla: cada tasa es la fracción de falsos rechazos para ese tamaño y tipo de prueba.",
     "set.seed(98)\nx <- datos$educ\ny <- datos$wage\nb_obs <- cov(x, y) / var(x)\ny_nula <- y - b_obs * (x - mean(x))\nprint(c(pendiente_original = b_obs, pendiente_nula = cov(x, y_nula) / var(x)))\n\nn_normal <- c(20, 80, 320)\nalpha <- 0.05\nz <- vector(\"list\", length(n_normal))\ntasas <- data.frame(n = n_normal)\n\nfor (j in seq_along(n_normal)) {\n  n <- n_normal[j]\n  z[[j]] <- replicate(1000, {\n    filas <- sample.int(length(x), n, replace = TRUE)\n    xc <- x[filas] - mean(x[filas])\n    yc <- y_nula[filas] - mean(y_nula[filas])\n    sxx <- sum(xc^2)\n    b <- sum(xc * yc) / sxx\n    error <- yc - b * xc\n    # Error estándar robusto HC1.\n    ee <- sqrt(n / (n - 2) * sum((xc * error)^2)) / sxx\n    b / ee\n  })\n  v <- z[[j]][is.finite(z[[j]])]\n  tasas[j, \"izquierda\"] <- mean(v < qnorm(alpha))\n  tasas[j, \"derecha\"] <- mean(v > qnorm(1 - alpha))\n  tasas[j, \"bilateral\"] <- mean(abs(v) > qnorm(1 - alpha / 2))\n}\nprint(tasas)",
     "¿Cuál de las tres tasas se acerca al 5% al aumentar n? Compara las formas del estadístico para n = 20 y n = 320.",
