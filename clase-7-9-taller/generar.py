@@ -83,11 +83,11 @@ for i, (name, minutes, explanation, code, exercise, solution, answer) in enumera
 <caption>Hipótesis y región de rechazo al 5% con la normal estándar</caption>
 <thead><tr><th scope="col">Prueba</th><th scope="col">H₀</th><th scope="col">H₁</th><th scope="col">Rechaza H₀ si…</th></tr></thead>
 <tbody>
-<tr><th scope="row">← Izquierda</th><td>β₁ ≥ 0</td><td>β₁ &lt; 0</td><td>z &lt; −1,645</td></tr>
-<tr><th scope="row">Derecha →</th><td>β₁ ≤ 0</td><td>β₁ &gt; 0</td><td>z &gt; 1,645</td></tr>
+<tr><th scope="row">← Izquierda</th><td>β₁ = 0</td><td>β₁ &lt; 0</td><td>z &lt; −1,645</td></tr>
+<tr><th scope="row">Derecha →</th><td>β₁ = 0</td><td>β₁ &gt; 0</td><td>z &gt; 1,645</td></tr>
 <tr><th scope="row">← Bilateral →</th><td>β₁ = 0</td><td>β₁ ≠ 0</td><td>z &lt; −1,960 o z &gt; 1,960</td></tr>
 </tbody></table></div>
-<p>En una cola va todo el 5%. En dos colas va el 2,5% en cada extremo. En las pruebas unilaterales, el umbral se calcula en la frontera β₁ = 0.</p>""" + worked_example
+<p>En una cola va todo el 5%. En dos colas va el 2,5% en cada extremo. En las tres pruebas calculamos el umbral bajo H₀: β₁ = 0.</p>""" + worked_example
     if i == 6:
         worked_example = consistency_demo(code)
     if i == 7:

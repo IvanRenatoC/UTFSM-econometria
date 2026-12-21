@@ -29,7 +29,7 @@
   [
     "Una cola o dos colas: cómo orientar la prueba",
     3,
-    "La pregunta de investigación fija la alternativa antes de mirar los datos. Si preguntas si la pendiente es menor que cero, la alternativa es β₁ < 0 y buscas un estadístico muy negativo. Si preguntas si es mayor que cero, usas β₁ > 0 y buscas un estadístico muy positivo. Si preguntas si es distinta de cero, usas β₁ ≠ 0 y consideras ambos extremos.",
+    "En los tres casos usamos H₀: β₁ = 0. La pregunta de investigación fija la alternativa antes de mirar los datos. Si preguntas si la pendiente es menor que cero, la alternativa es β₁ < 0 y buscas un estadístico muy negativo. Si preguntas si es mayor que cero, usas β₁ > 0 y buscas un estadístico muy positivo. Si preguntas si es distinta de cero, usas β₁ ≠ 0 y consideras ambos extremos.",
     "alpha <- 0.05\nqnorm(alpha)          # Izquierda: rechaza si z es menor\nqnorm(1 - alpha)      # Derecha: rechaza si z es mayor\nqnorm(c(alpha / 2, 1 - alpha / 2))  # Bilateral: fuera del intervalo",
     "Si z = −1.8 y α = 0.05, ¿qué decisión resulta en cada prueba? Usa los umbrales de la tabla.",
     "z_ejemplo <- -1.8\nc(izquierda = z_ejemplo < qnorm(0.05),\n  derecha = z_ejemplo > qnorm(0.95),\n  bilateral = abs(z_ejemplo) > qnorm(0.975))",
