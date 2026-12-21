@@ -9,7 +9,7 @@
 <h2>Niveles de significación del taller</h2>
 <div class="session-meta"><span><strong>10%</strong> · t individuales</span><span><strong>1%</strong> · F conjunto</span><span><strong>5%</strong> · nivel nominal del remuestreo</span></div>
 <p>Rechaza H₀ cuando el valor p es menor que α. En el remuestreo, compara la frecuencia de rechazos falsos con el 5% nominal.</p>
-<h2>Agenda e índice</h2><ol class="agenda"><li><a href="#lamina-01">0–3 min · R como calculadora</a></li><li><a href="#lamina-02">3–9 min · Prueba t individual con wage1</a></li><li><a href="#lamina-03">9–12 min · ¿Qué cambia al subir el nivel de significación?</a></li><li><a href="#lamina-04">12–18 min · Prueba F conjunta y global</a></li><li><a href="#lamina-05">18–24 min · Consistencia y variable omitida con wage1</a></li><li><a href="#lamina-06">24–30 min · Normalidad asintótica y nivel nominal del 5%</a></li></ol>
+<h2>Agenda e índice</h2><ol class="agenda"><li><a href="#lamina-01">0–3 min · R como calculadora</a></li><li><a href="#lamina-02">3–8 min · Prueba t individual con wage1</a></li><li><a href="#lamina-03">8–11 min · ¿Qué cambia al subir el nivel de significación?</a></li><li><a href="#lamina-04">11–14 min · Una cola o dos colas: cómo orientar la prueba</a></li><li><a href="#lamina-05">14–19 min · Prueba F conjunta y global</a></li><li><a href="#lamina-06">19–25 min · Consistencia y variable omitida con wage1</a></li><li><a href="#lamina-07">25–30 min · Normalidad asintótica y nivel nominal del 5%</a></li></ol>
 <p><a href="https://hizocar.github.io/econometria-usm/evaluaciones/taller1/">Abrir el Taller 1 oficial</a></p>
 </div><div class="content"><article class="slide" id="lamina-01"><details>
 <summary class="slide-head">R como calculadora<span>LÁMINA 01 · 3 min</span></summary>
@@ -28,7 +28,7 @@ c = a / b
 print(c)
 print(120 - 100 / 2)</code></pre></details>
 </div></details></article><article class="slide" id="lamina-02"><details>
-<summary class="slide-head">Prueba t individual con wage1<span>LÁMINA 02 · 6 min</span></summary>
+<summary class="slide-head">Prueba t individual con wage1<span>LÁMINA 02 · 5 min</span></summary>
 <div class="slide-body"><p>wage1 reúne 526 personas de la CPS de EE. UU. de 1976. wage es el salario por hora en dólares, educ son años de educación, exper son años de experiencia potencial y tenure son años con el empleador actual. En Pr(&gt;|t|), compara cada valor p con α = 0.10. El selector muestra cómo cambia la decisión al mover el umbral. Si wooldridge ya está instalado, comienza en la línea datos &lt;-.</p><button class="copy" type="button">Copiar código</button><pre><code>install.packages(&quot;wooldridge&quot;, repos = &quot;https://cloud.r-project.org/&quot;)
 datos &lt;- wooldridge::wage1[, c(&quot;wage&quot;, &quot;educ&quot;, &quot;exper&quot;, &quot;tenure&quot;)]
 datos &lt;- na.omit(datos)
@@ -71,7 +71,26 @@ print(data.frame(alpha, valor_p = p_ejemplo, rechazo = p_ejemplo &lt; alpha))</c
 <details class="solution"><summary>Ver solución</summary><p>Con p = 0.07 se rechaza solo al 10%. Un resultado que rechaza al 1% también rechaza al 5% y al 10% con la misma prueba. En esas tres decisiones cambia el criterio de rechazo; el valor p sigue siendo el mismo. El ejemplo fija 0.07 para practicar la lectura del umbral.</p><button class="copy" type="button">Copiar código</button><pre><code>print(0.07 &lt; c(0.01, 0.05, 0.10))
 print(0.008 &lt; c(0.01, 0.05, 0.10))</code></pre></details>
 </div></details></article><article class="slide" id="lamina-04"><details>
-<summary class="slide-head">Prueba F conjunta y global<span>LÁMINA 04 · 6 min</span></summary>
+<summary class="slide-head">Una cola o dos colas: cómo orientar la prueba<span>LÁMINA 04 · 3 min</span></summary>
+<div class="slide-body"><p>La pregunta de investigación fija la alternativa antes de mirar los datos. Si preguntas si la pendiente es menor que cero, la alternativa es β₁ &lt; 0 y buscas un estadístico muy negativo. Si preguntas si es mayor que cero, usas β₁ &gt; 0 y buscas un estadístico muy positivo. Si preguntas si es distinta de cero, usas β₁ ≠ 0 y consideras ambos extremos.</p><div style="overflow-x: auto"><table>
+<caption>Hipótesis y región de rechazo al 5% con la normal estándar</caption>
+<thead><tr><th scope="col">Prueba</th><th scope="col">H₀</th><th scope="col">H₁</th><th scope="col">Rechaza H₀ si…</th></tr></thead>
+<tbody>
+<tr><th scope="row">← Izquierda</th><td>β₁ ≥ 0</td><td>β₁ &lt; 0</td><td>z &lt; −1,645</td></tr>
+<tr><th scope="row">Derecha →</th><td>β₁ ≤ 0</td><td>β₁ &gt; 0</td><td>z &gt; 1,645</td></tr>
+<tr><th scope="row">← Bilateral →</th><td>β₁ = 0</td><td>β₁ ≠ 0</td><td>z &lt; −1,960 o z &gt; 1,960</td></tr>
+</tbody></table></div>
+<p>En una cola va todo el 5%. En dos colas va el 2,5% en cada extremo. En las pruebas unilaterales, el umbral se calcula en la frontera β₁ = 0.</p><button class="copy" type="button">Copiar código</button><pre><code>alpha &lt;- 0.05
+qnorm(alpha)          # Izquierda: rechaza si z es menor
+qnorm(1 - alpha)      # Derecha: rechaza si z es mayor
+qnorm(c(alpha / 2, 1 - alpha / 2))  # Bilateral: fuera del intervalo</code></pre><details class="solution"><summary>Salida de referencia de R</summary><pre>[1] -1.959964  1.959964</pre></details>
+<h4>Tu turno</h4><p>Si z = −1.8 y α = 0.05, ¿qué decisión resulta en cada prueba? Usa los umbrales de la tabla.</p>
+<details class="solution"><summary>Ver solución</summary><p>Solo se rechaza en la prueba de cola izquierda. −1.8 es menor que −1.645 y queda entre −1.960 y 1.960. Estos umbrales corresponden a la normal estándar. Para una prueba t, usa qt() con los grados de libertad correspondientes.</p><button class="copy" type="button">Copiar código</button><pre><code>z_ejemplo &lt;- -1.8
+c(izquierda = z_ejemplo &lt; qnorm(0.05),
+  derecha = z_ejemplo &gt; qnorm(0.95),
+  bilateral = abs(z_ejemplo) &gt; qnorm(0.975))</code></pre></details>
+</div></details></article><article class="slide" id="lamina-05"><details>
+<summary class="slide-head">Prueba F conjunta y global<span>LÁMINA 05 · 5 min</span></summary>
 <div class="slide-body"><p>Al 1%, prueba H₀: las pendientes de exper y tenure son ambas cero. El modelo restringido conserva educ. q cuenta las restricciones y gl son los grados de libertad residuales del modelo completo. SCR significa suma de cuadrados residuales (SSR en el enunciado oficial).</p><button class="copy" type="button">Copiar código</button><pre><code>restringido &lt;- lm(wage ~ educ, data = datos)
 q &lt;- df.residual(restringido) - gl
 scr_r &lt;- sum(resid(restringido)^2)
@@ -106,8 +125,8 @@ k &lt;- length(coef(completo)) - 1
 F_global &lt;- (r2_c / k) / ((1 - r2_c) / gl)
 print(c(F_global = F_global, critico_1pct = qf(0.99, k, gl)))
 print(summary(completo)$fstatistic)</code></pre></details>
-</div></details></article><article class="slide" id="lamina-05"><details>
-<summary class="slide-head">Consistencia y variable omitida con wage1<span>LÁMINA 05 · 6 min</span></summary>
+</div></details></article><article class="slide" id="lamina-06"><details>
+<summary class="slide-head">Consistencia y variable omitida con wage1<span>LÁMINA 06 · 6 min</span></summary>
 <div class="slide-body"><p>Con wage1, tomamos muestras con reemplazo y ajustamos dos modelos de salario. Uno usa educación y el otro incorpora también experiencia. Repetimos el sorteo 350 veces para cada tamaño de muestra. La tabla resume las pendientes de educación obtenidas en esos sorteos y muestra como referencia las pendientes calculadas con la base completa.</p><section class="demo" data-consistencia>
 <div class="controls" role="group" aria-label="Tamaño de cada muestra"><button type="button" aria-controls="consistencia-n40" aria-pressed="true">n = 40</button><button type="button" aria-controls="consistencia-n160" aria-pressed="false">n = 160</button><button type="button" aria-controls="consistencia-n640" aria-pressed="false">n = 640</button></div>
 <div aria-live="polite"><div id="consistencia-n40">
@@ -164,8 +183,8 @@ for (j in seq_along(tamanos)) {
 print(round(tabla_consistencia, 4))</code></pre></details>
 <h4>Tu turno</h4><p>Elige un tamaño de muestra y redacta una frase que explique qué representa la pendiente media de educación en el modelo que incluye experiencia. Indica las unidades y qué variable se mantiene fija.</p>
 <details class="solution"><summary>Ver solución</summary><p>La pendiente media resume la diferencia estimada en el salario por hora, en dólares, asociada con un año adicional de educación para personas con la misma experiencia potencial. Es un promedio de los ajustes hechos en los sorteos de wage1.</p><button class="copy" type="button">Copiar código</button><pre><code>print(tabla_consistencia[, c(&quot;n&quot;, &quot;media_con_exper&quot;)])</code></pre></details>
-</div></details></article><article class="slide" id="lamina-06"><details>
-<summary class="slide-head">Normalidad asintótica y nivel nominal del 5%<span>LÁMINA 06 · 6 min</span></summary>
+</div></details></article><article class="slide" id="lamina-07"><details>
+<summary class="slide-head">Normalidad asintótica y nivel nominal del 5%<span>LÁMINA 07 · 5 min</span></summary>
 <div class="slide-body"><p>Remuestreamos pares de wage1. Para contar falsos rechazos, restamos de wage la pendiente observada por educ, centrada en la media de educ. Así construimos una respuesta con pendiente cero en la población empírica. La base original se conserva. Compara el estadístico estandarizado con la normal y las tasas de rechazo con α = 0.05. En clase, lee primero la tabla: cada tasa es la fracción de falsos rechazos para ese tamaño y tipo de prueba.</p><h4>Resultados para comentar</h4><pre>pendiente_original     pendiente_nula
       5.413593e-01       8.585885e-17
     n izquierda derecha bilateral

@@ -3,6 +3,7 @@
     "[1] 0.5\n[1] 10\n[1] 10",
     "               Estimate Std. Error   t value     Pr(>|t|)\n(Intercept) -2.87273482 0.72896429 -3.940844 9.224742e-05\neduc         0.59896507 0.05128355 11.679478 3.681353e-28\nexper        0.02233952 0.01205685  1.852849 6.446818e-02\ntenure       0.16926865 0.02164461  7.820361 2.934527e-14\n[1] 0.4992914",
     "  alpha valor_p rechazo\n1  0.01    0.07   FALSE\n2  0.05    0.07   FALSE\n3  0.10    0.07    TRUE",
+    "[1] -1.959964  1.959964",
     "       F_scr         F_r2          gl1          gl2 critico_1pct      valor_p \n5.330989e+01 5.330989e+01 2.000000e+00 5.220000e+02 4.646038e+00 8.564878e-22 \nAnalysis of Variance Table\n\nModel 1: wage ~ educ\nModel 2: wage ~ educ + exper + tenure\n  Res.Df    RSS Df Sum of Sq     F    Pr(>F)    \n1    524 5980.7                                 \n2    522 4966.3  2    1014.4 53.31 < 2.2e-16 ***\n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1",
     "   simple con_exper \n0.5413593 0.6442721 \n    n media_simple de_simple media_con_exper de_con_exper\n1  40       0.5915    0.2511          0.6887       0.2588\n2 160       0.5444    0.1229          0.6464       0.1268\n3 640       0.5438    0.0569          0.6479       0.0583",
     "pendiente_original     pendiente_nula \n      5.413593e-01       8.585885e-17 \n    n izquierda derecha bilateral\n1  20     0.152   0.060     0.144\n2  80     0.087   0.044     0.079\n3 320     0.077   0.036     0.058"
