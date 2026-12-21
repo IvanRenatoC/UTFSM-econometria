@@ -1,0 +1,65 @@
+[
+  [
+    "Preparar wage1 y estimar un único modelo",
+    15,
+    "Cada fila representa una persona. wage es salario por hora en dólares de 1976, educ son años de educación, exper son años de experiencia potencial y tenure son años con el empleador actual. Trabajaremos con asociaciones condicionales en el logaritmo del salario.",
+    "original <- wooldridge::wage1\nvars <- c(\"wage\", \"educ\", \"exper\", \"tenure\")\ndatos <- original[complete.cases(original[, vars]) & original$wage > 0, vars]\ncompleto <- lm(log(wage) ~ educ + exper + tenure, data = datos)\nprint(nobs(completo))\nprint(coef(summary(completo)))",
+    "¿Qué mide la pendiente de educ y qué se mantiene fijo?",
+    "print(100 * coef(completo)[\"educ\"])",
+    "Es el cambio porcentual aproximado de la curva salarial por un año adicional de educación, con experiencia y antigüedad fijas."
+  ],
+  [
+    "Clase 7 · De Gauss–Markov a la distribución t",
+    10,
+    "Bajo Gauss–Markov, MCO tiene varianza mínima entre estimadores lineales insesgados. La normalidad de los errores añade la base para la inferencia exacta t y F del modelo lineal clásico. El gráfico Q–Q de los residuos es un diagnóstico visual.",
+    "qqnorm(resid(completo), main = \"Q–Q de residuos de wage1\")\nqqline(resid(completo), col = \"steelblue\", lwd = 2)\ngl <- df.residual(completo)\nprint(gl)",
+    "¿Qué aspecto tendría el Q–Q bajo normalidad aproximada? ¿Qué aporta este gráfico?",
+    "plot(fitted(completo), resid(completo), xlab = \"Ajustados\", ylab = \"Residuos\")\nabline(h = 0, col = \"steelblue\")",
+    "En el Q–Q, puntos cerca de la recta son compatibles con normalidad aproximada. Desviaciones en las colas merecen atención. El gráfico contra ajustados ayuda a examinar dispersión y patrones. Son diagnósticos, no una verificación de todos los supuestos."
+  ],
+  [
+    "Clase 7 · Un coeficiente, dos colas y un intervalo",
+    15,
+    "Contrasta H₀: βeduc = 0 con una alternativa bilateral y luego con la alternativa positiva, fijada de antemano. pt() calcula probabilidades y qt() obtiene el cuantil crítico.",
+    "b <- coef(completo)\nV <- vcov(completo)\nse_educ <- sqrt(V[\"educ\", \"educ\"])\nt_educ <- unname(b[\"educ\"] / se_educ)\np_bilateral <- 2 * pt(-abs(t_educ), gl)\np_positiva <- pt(t_educ, gl, lower.tail = FALSE)\nic <- unname(b[\"educ\"]) + c(-1, 1) * qt(0.975, gl) * se_educ\nprint(c(t = t_educ, p_bilateral = p_bilateral, p_unilateral = p_positiva))\nprint(ic)\nprint(confint(completo, \"educ\"))",
+    "¿Coinciden la decisión bilateral al 5% y el intervalo del 95%? Identifica los errores de tipo I y II.",
+    "print(c(rechazo_por_p = p_bilateral < 0.05,\n        rechazo_por_ic = prod(ic) > 0))",
+    "Coinciden. Tipo I significa rechazar una nula verdadera. Tipo II significa no rechazar una nula falsa. El valor p es una probabilidad bajo la nula."
+  ],
+  [
+    "Clase 8 · Igualdad entre dos pendientes",
+    20,
+    "Contrasta H₀: βexper = βtenure. La diferencia tiene varianza Vexper,exper + Vtenure,tenure − 2·Vexper,tenure. vcov() entrega la matriz completa y [fila, columna] permite extraer cada término.",
+    "delta <- unname(b[\"exper\"] - b[\"tenure\"])\nvar_delta <- V[\"exper\", \"exper\"] + V[\"tenure\", \"tenure\"] - 2 * V[\"exper\", \"tenure\"]\nt_delta <- delta / sqrt(var_delta)\np_delta <- 2 * pt(-abs(t_delta), gl)\nprint(V[c(\"exper\", \"tenure\"), c(\"exper\", \"tenure\")])\nprint(c(diferencia = delta, se = sqrt(var_delta), t = t_delta, p = p_delta))",
+    "Explica por qué los dos valores p de summary() no responden si las pendientes son iguales. Reproduce el contraste con una reparametrización.",
+    "reparam <- lm(log(wage) ~ educ + I(exper + tenure) + exper, data = datos)\nprint(coef(summary(reparam))[\"exper\", ])\nstopifnot(isTRUE(all.equal(unname(coef(reparam)[\"exper\"]), delta)))",
+    "Cada valor p individual contrasta una pendiente con cero. En la reparametrización, el coeficiente de exper mide directamente βexper − βtenure y devuelve el mismo t."
+  ],
+  [
+    "Clase 9 · F parcial por SCR y R²",
+    25,
+    "Contrasta H₀: βexper = βtenure = 0. El modelo restringido conserva educ. Compara modelos anidados sobre las mismas filas. SCR es la suma de cuadrados residuales, denominada SSR en la cátedra.",
+    "restringido <- lm(log(wage) ~ educ, data = datos)\nstopifnot(identical(rownames(model.frame(restringido)), rownames(model.frame(completo))))\nq <- df.residual(restringido) - gl\nscr_r <- sum(resid(restringido)^2)\nscr_c <- sum(resid(completo)^2)\nF_scr <- ((scr_r - scr_c) / q) / (scr_c / gl)\nR2_r <- summary(restringido)$r.squared\nR2_c <- summary(completo)$r.squared\nF_r2 <- ((R2_c - R2_r) / q) / ((1 - R2_c) / gl)\np_F <- pf(F_scr, q, gl, lower.tail = FALSE)\nprint(c(SCR_r = scr_r, SCR_c = scr_c, F_scr = F_scr, F_r2 = F_r2, p = p_F))\nprint(anova(restringido, completo))",
+    "¿Basta con que baje la SCR para rechazar? Calcula el valor crítico al 5%.",
+    "F_critico <- qf(0.95, q, gl)\nprint(c(critico = F_critico, rechazo = F_scr > F_critico))\nstopifnot(isTRUE(all.equal(F_scr, F_r2)))",
+    "La reducción se pondera por el número de restricciones y se compara con la varianza residual del modelo completo."
+  ],
+  [
+    "Clase 9 · F global y relación con t",
+    10,
+    "El F global compara el modelo completo con uno que solo tiene intercepto. Su nula fija las tres pendientes en cero. Con una sola restricción, el F equivale al cuadrado del t bilateral.",
+    "solo_intercepto <- lm(log(wage) ~ 1, data = datos)\nprint(anova(solo_intercepto, completo))\nprint(summary(completo)$fstatistic)",
+    "Verifica F = t² para la hipótesis βeduc = 0.",
+    "sin_educ <- lm(log(wage) ~ exper + tenure, data = datos)\nF_uno <- anova(sin_educ, completo)$F[2]\nprint(c(F = F_uno, t_al_cuadrado = t_educ^2))\nstopifnot(isTRUE(all.equal(F_uno, t_educ^2)))",
+    "Un F para una restricción compara las dos colas del t. Para dos o más restricciones se evalúa la contribución conjunta."
+  ],
+  [
+    "Reto en parejas · Elegir la prueba",
+    15,
+    "Cada pareja entrega hipótesis, estadístico, grados de libertad, valor p y conclusión al 5%.",
+    "L <- c(exper = 1, tenure = -2)\n# Construye L'b y su varianza L' V L.",
+    "Contrasta βexper = 2βtenure y luego contrasta esa igualdad junto con βeduc = 0. ¿Por qué cambia el estadístico?",
+    "estimado <- sum(L * b[names(L)])\nse <- sqrt(drop(t(L) %*% V[names(L), names(L)] %*% L))\nt_reto <- estimado / se\np_t_reto <- 2 * pt(-abs(t_reto), gl)\nrestricciones <- lm(log(wage) ~ I(2 * exper + tenure), data = datos)\nresultado <- anova(restricciones, completo)\nprint(c(t = t_reto, gl_t = gl, p_t = p_t_reto))\nprint(resultado)\nprint(c(rechazo_t = p_t_reto < 0.05, rechazo_F = resultado[[\"Pr(>F)\"]][2] < 0.05))",
+    "La primera pregunta impone una restricción y usa t. La segunda impone dos y usa F. Bajo βexper = 2·βtenure, los términos se agrupan como βtenure·(2·exper + tenure). Bajo βeduc = 0 se omite educ."
+  ]
+]
