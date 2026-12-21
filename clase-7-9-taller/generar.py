@@ -1,7 +1,6 @@
 """Genera las láminas y el notebook R desde las mismas actividades."""
 import html
 import json
-import math
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
@@ -27,17 +26,18 @@ def block(code):
 
 def rejection_curves():
     charts = []
+    gl, one_tail, two_tails = results['tails']
     cases = (
-        ('Cola izquierda', [(-4, -1.644854, '5%')]),
-        ('Cola derecha', [(1.644854, 4, '5%')]),
-        ('Dos colas', [(-4, -1.959964, '2,5%'), (1.959964, 4, '2,5%')]),
+        ('Cola izquierda', [(-4, -one_tail, '5%')]),
+        ('Cola derecha', [(one_tail, 4, '5%')]),
+        ('Dos colas', [(-4, -two_tails, '2,5%'), (two_tails, 4, '2,5%')]),
     )
     def x(z):
         return 180 + 40 * z
 
     def curve(start, end):
         values = [start + (end - start) * i / 100 for i in range(101)]
-        return ' '.join(f'{x(z):.2f},{120 - 85 * math.exp(-z*z/2):.2f}' for z in values)
+        return ' '.join(f'{x(z):.2f},{120 - 85 * (1 + z*z/gl)**(-(gl+1)/2):.2f}' for z in values)
 
     for index, (name, tails) in enumerate(cases):
         pattern = f'achurado-cola-{index}'
@@ -57,9 +57,9 @@ def rejection_curves():
 <line x1="18" x2="342" y1="120" y2="120" stroke="currentColor"/>
 {''.join(regions)}
 <polyline points="{curve(-4, 4)}" fill="none" stroke="currentColor" stroke-width="2"/>
-<text x="180" y="140" text-anchor="middle">0</text><text x="340" y="140" text-anchor="end">z</text>
+<text x="180" y="140" text-anchor="middle">0</text><text x="340" y="140" text-anchor="end">t</text>
 </svg></figure>""")
-    return '<h4>Regiones de rechazo bajo la normal estándar</h4>' + (
+    return '<h4>Regiones de rechazo bajo la distribución t de Student</h4>' + (
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem">'
         + ''.join(charts) + '</div><p>El área achurada indica dónde se rechaza H₀. Cada gráfico tiene un área total de rechazo del 5%.</p>')
 
@@ -119,13 +119,16 @@ for i, (name, minutes, explanation, code, exercise, solution, answer) in enumera
     output = f'<details class="solution"><summary>Salida de referencia de R</summary><pre>{e(results["output"][i-1].strip())}</pre></details>'
     worked_example = block(code) + output
     if i == 4:
-        worked_example = """<div style="overflow-x: auto"><table>
-<caption>Hipótesis y región de rechazo al 5% con la normal estándar</caption>
+        gl, one_tail, two_tails = results['tails']
+        one_tail = f'{one_tail:.3f}'.replace('.', ',')
+        two_tails = f'{two_tails:.3f}'.replace('.', ',')
+        worked_example = f"""<div style="overflow-x: auto"><table>
+<caption>Hipótesis y región de rechazo al 5% con la distribución t de Student ({int(gl)} grados de libertad)</caption>
 <thead><tr><th scope="col">Prueba</th><th scope="col">H₀</th><th scope="col">H₁</th><th scope="col">Rechaza H₀ si…</th></tr></thead>
 <tbody>
-<tr><th scope="row">← Izquierda</th><td>β₁ = 0</td><td>β₁ &lt; 0</td><td>z &lt; −1,645</td></tr>
-<tr><th scope="row">Derecha →</th><td>β₁ = 0</td><td>β₁ &gt; 0</td><td>z &gt; 1,645</td></tr>
-<tr><th scope="row">← Bilateral →</th><td>β₁ = 0</td><td>β₁ ≠ 0</td><td>z &lt; −1,960 o z &gt; 1,960</td></tr>
+<tr><th scope="row">← Izquierda</th><td>β₁ = 0</td><td>β₁ &lt; 0</td><td>t &lt; −{one_tail}</td></tr>
+<tr><th scope="row">Derecha →</th><td>β₁ = 0</td><td>β₁ &gt; 0</td><td>t &gt; {one_tail}</td></tr>
+<tr><th scope="row">← Bilateral →</th><td>β₁ = 0</td><td>β₁ ≠ 0</td><td>t &lt; −{two_tails} o t &gt; {two_tails}</td></tr>
 </tbody></table></div>
 <p>En una cola va todo el 5%. En dos colas va el 2,5% en cada extremo. En las tres pruebas calculamos el umbral bajo H₀: β₁ = 0.</p>""" + rejection_curves() + worked_example
     if i == 6:
