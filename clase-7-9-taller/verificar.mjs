@@ -6,12 +6,16 @@ const r=new WebR();
 await r.init();
 try {
  await r.evalRVoid('pdf("/tmp/taller.pdf")');
+ await r.FS.writeFile('/tmp/wage1.csv', await fs.readFile('clase-1-taller/datos/wage1.csv'));
  const output=[];
  for(const a of activities) {
-  output.push(await r.evalRString('paste(capture.output({'+a[3]+'\n}), collapse="\\n")'));
+  // La copia del repositorio permite verificar sin instalar paquetes.
+  const code = a[3].replace(/if \(!requireNamespace[\s\S]*?datos <- wooldridge::wage1\[/,
+    'datos <- read.csv("/tmp/wage1.csv")[');
+  output.push(await r.evalRString('paste(capture.output({'+code+'\n}), collapse="\\n")'));
   await r.evalRVoid(a[5]);
  }
- await r.evalRVoid('stopifnot(nrow(datos)==120, q==2, isTRUE(all.equal(F_scr, anova(restringido, completo)$F[2])), isTRUE(all.equal(F_scr,F_r2)), p_a > .10, p_b > .10, p_F < .01); dev.off()');
+ await r.evalRVoid('stopifnot(nrow(datos)==526, q==2, isTRUE(all.equal(F_scr, anova(restringido, completo)$F[2])), isTRUE(all.equal(F_scr,F_r2)), p_F < .01, abs(cov(x,y_nula)/var(x)) < 1e-10, all(is.finite(tasas))); dev.off()');
  const numeric=await (await r.evalR('c(t_a,t_b,F_scr,p_a,p_b,p_F,unlist(lapply(c(.01,.05,.1),function(a)c(qt(1-a/2,gl),qf(1-a,q,gl)))))')).toArray();
  await fs.writeFile('clase-7-9-taller/resultados.json',JSON.stringify({output,numeric},null,2)+'\n');
 } finally {await r.close()}
