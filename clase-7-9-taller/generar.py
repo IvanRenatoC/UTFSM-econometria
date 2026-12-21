@@ -1,6 +1,7 @@
 """Genera las láminas y el notebook R desde las mismas actividades."""
 import html
 import json
+import math
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
@@ -23,6 +24,45 @@ elapsed = 0
 slides = []
 def block(code):
     return '<button class="copy" type="button">Copiar código</button><pre><code>' + e(code) + '</code></pre>'
+
+def rejection_curves():
+    charts = []
+    cases = (
+        ('Cola izquierda', [(-4, -1.644854, '5%')]),
+        ('Cola derecha', [(1.644854, 4, '5%')]),
+        ('Dos colas', [(-4, -1.959964, '2,5%'), (1.959964, 4, '2,5%')]),
+    )
+    def x(z):
+        return 180 + 40 * z
+
+    def curve(start, end):
+        values = [start + (end - start) * i / 100 for i in range(101)]
+        return ' '.join(f'{x(z):.2f},{120 - 85 * math.exp(-z*z/2):.2f}' for z in values)
+
+    for index, (name, tails) in enumerate(cases):
+        pattern = f'achurado-cola-{index}'
+        regions = []
+        for start, end, percent in tails:
+            cutoff = end if start == -4 else start
+            label = f'{cutoff:.3f}'.replace('-', '−').replace('.', ',')
+            regions.append(f"""
+<polygon points="{x(start)},120 {curve(start, end)} {x(end)},120" fill="url(#{pattern})" stroke="#005F96"/>
+<line x1="{x(cutoff)}" x2="{x(cutoff)}" y1="76" y2="120" stroke="#005F96" stroke-dasharray="3 3"/>
+<text x="{x(cutoff)}" y="140" text-anchor="middle">{label}</text>
+<text x="{x((start+end)/2)}" y="71" text-anchor="middle" fill="#005F96">{percent}</text>""")
+        charts.append(f"""<figure style="margin:0">
+<figcaption><strong>{name}</strong></figcaption>
+<svg viewBox="0 0 360 155" width="360" style="max-width:100%" role="img" aria-label="{name}. {len(tails)} regiones de rechazo achuradas.">
+<defs><pattern id="{pattern}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e7f1f8"/><path d="M0 0V6" stroke="#005F96" stroke-width="2"/></pattern></defs>
+<line x1="18" x2="342" y1="120" y2="120" stroke="currentColor"/>
+{''.join(regions)}
+<polyline points="{curve(-4, 4)}" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="180" y="140" text-anchor="middle">0</text><text x="340" y="140" text-anchor="end">z</text>
+</svg></figure>""")
+    return '<h4>Regiones de rechazo bajo la normal estándar</h4>' + (
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem">'
+        + ''.join(charts) + '</div><p>El área achurada indica dónde se rechaza H₀. Cada gráfico tiene un área total de rechazo del 5%.</p>')
+
 
 def consistency_demo(code):
     reference_simple, reference_exper, *rows = results['consistency']
@@ -87,7 +127,7 @@ for i, (name, minutes, explanation, code, exercise, solution, answer) in enumera
 <tr><th scope="row">Derecha →</th><td>β₁ = 0</td><td>β₁ &gt; 0</td><td>z &gt; 1,645</td></tr>
 <tr><th scope="row">← Bilateral →</th><td>β₁ = 0</td><td>β₁ ≠ 0</td><td>z &lt; −1,960 o z &gt; 1,960</td></tr>
 </tbody></table></div>
-<p>En una cola va todo el 5%. En dos colas va el 2,5% en cada extremo. En las tres pruebas calculamos el umbral bajo H₀: β₁ = 0.</p>""" + worked_example
+<p>En una cola va todo el 5%. En dos colas va el 2,5% en cada extremo. En las tres pruebas calculamos el umbral bajo H₀: β₁ = 0.</p>""" + rejection_curves() + worked_example
     if i == 6:
         worked_example = consistency_demo(code)
     if i == 7:
