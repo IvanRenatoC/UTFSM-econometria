@@ -1,65 +1,47 @@
 [
   [
-    "Preparar wage1 y estimar un único modelo",
-    15,
-    "Cada fila representa una persona. wage es salario por hora en dólares de 1976, educ son años de educación, exper son años de experiencia potencial y tenure son años con el empleador actual. Trabajaremos con asociaciones condicionales en el logaritmo del salario.",
-    "original <- wooldridge::wage1\nvars <- c(\"wage\", \"educ\", \"exper\", \"tenure\")\ndatos <- original[complete.cases(original[, vars]) & original$wage > 0, vars]\ncompleto <- lm(log(wage) ~ educ + exper + tenure, data = datos)\nprint(nobs(completo))\nprint(coef(summary(completo)))",
-    "¿Qué mide la pendiente de educ y qué se mantiene fijo?",
-    "print(100 * coef(completo)[\"educ\"])",
-    "Es el cambio porcentual aproximado de la curva salarial por un año adicional de educación, con experiencia y antigüedad fijas."
+    "R como calculadora",
+    3,
+    "Escribe una operación por línea, guarda los resultados con = o <- y usa print() para mostrarlos. R usa punto decimal. El ejemplo usa datos de práctica. El Taller 1 oficial dura 60 minutos y se resuelve leyendo sus salidas impresas.",
+    "a = 2\nb = 4\nc = a / b\nprint(c)\nprint(sqrt(100))\nprint((120 - 100) / 2)",
+    "Cambia a a 6. Antes de ejecutar, calcula mentalmente a / b. ¿Qué diferencia hay entre (120 - 100) / 2 y 120 - 100 / 2?",
+    "a = 6\nb = 4\nc = a / b\nprint(c)\nprint(120 - 100 / 2)",
+    "La división da 1.5. Con paréntesis la segunda operación da 10. Sin ellos, R divide primero y el resultado es 70."
   ],
   [
-    "Clase 7 · De Gauss–Markov a la distribución t",
-    10,
-    "Bajo Gauss–Markov, MCO tiene varianza mínima entre estimadores lineales insesgados. La normalidad de los errores añade la base para la inferencia exacta t y F del modelo lineal clásico. El gráfico Q–Q de los residuos es un diagnóstico visual.",
-    "qqnorm(resid(completo), main = \"Q–Q de residuos de wage1\")\nqqline(resid(completo), col = \"steelblue\", lwd = 2)\ngl <- df.residual(completo)\nprint(gl)",
-    "¿Qué aspecto tendría el Q–Q bajo normalidad aproximada? ¿Qué aporta este gráfico?",
-    "plot(fitted(completo), resid(completo), xlab = \"Ajustados\", ylab = \"Residuos\")\nabline(h = 0, col = \"steelblue\")",
-    "En el Q–Q, puntos cerca de la recta son compatibles con normalidad aproximada. Desviaciones en las colas merecen atención. El gráfico contra ajustados ayuda a examinar dispersión y patrones. Son diagnósticos, no una verificación de todos los supuestos."
+    "Prueba t individual y lectura del valor p",
+    7,
+    "Ejemplo simulado de ingreso universitario. Dos indicadores escolares casi duplicados se incluyen junto a un puntaje de admisión. En Pr(>|t|), compara cada valor p con α = 0.10 para responder la pregunta individual planteada en el taller. El selector permite comparar 1%, 5% y 10%.",
+    "set.seed(41)\nn <- 120\nbase <- rnorm(n)\nescolar_a <- base + 0.03 * rnorm(n)\nescolar_b <- base + 0.03 * rnorm(n)\nadmision <- rnorm(n)\nrendimiento <- 3 + 0.35 * escolar_a + 0.35 * escolar_b +\n  0.25 * admision + rnorm(n)\ndatos <- data.frame(rendimiento, escolar_a, escolar_b, admision)\ncompleto <- lm(rendimiento ~ escolar_a + escolar_b + admision, data = datos)\ntabla <- coef(summary(completo))\nprint(tabla)\nprint(cor(datos$escolar_a, datos$escolar_b))\ngl <- df.residual(completo)\nt_a <- tabla[\"escolar_a\", \"t value\"]\nt_b <- tabla[\"escolar_b\", \"t value\"]\np_a <- tabla[\"escolar_a\", \"Pr(>|t|)\"]\np_b <- tabla[\"escolar_b\", \"Pr(>|t|)\"]",
+    "Identifica la columna de errores estándar y la de valores p. ¿Qué decides para cada indicador escolar al 10%? ¿Qué hipótesis responde cada fila?",
+    "print(c(rechazo_a = p_a < 0.10, rechazo_b = p_b < 0.10))\nprint(abs(c(t_a, t_b)) > qt(1 - 0.10 / 2, gl))",
+    "Cada fila contrasta que su propia pendiente sea cero, controlando por las otras variables. La alta correlación entre indicadores puede inflar sus errores estándar y dificultar separar sus asociaciones individuales."
   ],
   [
-    "Clase 7 · Un coeficiente, dos colas y un intervalo",
-    15,
-    "Contrasta H₀: βeduc = 0 con una alternativa bilateral y luego con la alternativa positiva, fijada de antemano. pt() calcula probabilidades y qt() obtiene el cuantil crítico.",
-    "b <- coef(completo)\nV <- vcov(completo)\nse_educ <- sqrt(V[\"educ\", \"educ\"])\nt_educ <- unname(b[\"educ\"] / se_educ)\np_bilateral <- 2 * pt(-abs(t_educ), gl)\np_positiva <- pt(t_educ, gl, lower.tail = FALSE)\nic <- unname(b[\"educ\"]) + c(-1, 1) * qt(0.975, gl) * se_educ\nprint(c(t = t_educ, p_bilateral = p_bilateral, p_unilateral = p_positiva))\nprint(ic)\nprint(confint(completo, \"educ\"))",
-    "¿Coinciden la decisión bilateral al 5% y el intervalo del 95%? Identifica los errores de tipo I y II.",
-    "print(c(rechazo_por_p = p_bilateral < 0.05,\n        rechazo_por_ic = prod(ic) > 0))",
-    "Coinciden. Tipo I significa rechazar una nula verdadera. Tipo II significa no rechazar una nula falsa. El valor p es una probabilidad bajo la nula."
+    "Prueba F conjunta y global",
+    6,
+    "El taller pide F conjunto al 1%. Escribe H₀: ambas pendientes escolares son cero. El modelo restringido conserva admision. q cuenta las restricciones y gl corresponde a los grados de libertad residuales del modelo completo. La SCR es la suma de cuadrados residuales, llamada SSR en el enunciado.",
+    "restringido <- lm(rendimiento ~ admision, data = datos)\nq <- df.residual(restringido) - gl\nscr_r <- sum(resid(restringido)^2)\nscr_c <- sum(resid(completo)^2)\nr2_r <- summary(restringido)$r.squared\nr2_c <- summary(completo)$r.squared\n\nF_scr <- ((scr_r - scr_c) / q) / (scr_c / gl)\nF_r2 <- ((r2_c - r2_r) / q) / ((1 - r2_c) / gl)\np_F <- pf(F_scr, q, gl, lower.tail = FALSE)\nprint(c(F_scr = F_scr, F_r2 = F_r2, gl1 = q, gl2 = gl,\n        critico_1pct = qf(0.99, q, gl), valor_p = p_F))\nprint(anova(restringido, completo))",
+    "Repite el F quitando admision y dejando ambos indicadores escolares. Después calcula el F global usando R². Explica por qué un F conjunto puede rechazar aunque los t individuales no rechacen.",
+    "sin_admision <- lm(rendimiento ~ escolar_a + escolar_b, data = datos)\nprint(anova(sin_admision, completo))\nk <- length(coef(completo)) - 1\nF_global <- (r2_c / k) / ((1 - r2_c) / gl)\nprint(c(F_global = F_global, critico_1pct = qf(0.99, k, gl)))\nprint(summary(completo)$fstatistic)",
+    "En anova(), Res.Df es el grado de libertad residual, RSS es la SCR de cada modelo, Df es el número de restricciones, Sum of Sq es la caída de la SCR, F es el estadístico y Pr(>F) su valor p. El F global fija las tres pendientes en cero. El F escolar evalúa la contribución conjunta de dos variables muy correlacionadas, aun cuando sus asociaciones individuales se estimen con poca precisión."
   ],
   [
-    "Clase 8 · Igualdad entre dos pendientes",
-    20,
-    "Contrasta H₀: βexper = βtenure. La diferencia tiene varianza Vexper,exper + Vtenure,tenure − 2·Vexper,tenure. vcov() entrega la matriz completa y [fila, columna] permite extraer cada término.",
-    "delta <- unname(b[\"exper\"] - b[\"tenure\"])\nvar_delta <- V[\"exper\", \"exper\"] + V[\"tenure\", \"tenure\"] - 2 * V[\"exper\", \"tenure\"]\nt_delta <- delta / sqrt(var_delta)\np_delta <- 2 * pt(-abs(t_delta), gl)\nprint(V[c(\"exper\", \"tenure\"), c(\"exper\", \"tenure\")])\nprint(c(diferencia = delta, se = sqrt(var_delta), t = t_delta, p = p_delta))",
-    "Explica por qué los dos valores p de summary() no responden si las pendientes son iguales. Reproduce el contraste con una reparametrización.",
-    "reparam <- lm(log(wage) ~ educ + I(exper + tenure) + exper, data = datos)\nprint(coef(summary(reparam))[\"exper\", ])\nstopifnot(isTRUE(all.equal(unname(coef(reparam)[\"exper\"]), delta)))",
-    "Cada valor p individual contrasta una pendiente con cero. En la reparametrización, el coeficiente de exper mide directamente βexper − βtenure y devuelve el mismo t."
+    "Consistencia y variable omitida",
+    7,
+    "Compara medias y desviaciones estándar de pendientes simuladas. En A, el error es independiente de x. En B, z se omite, afecta a y y está correlacionada con x. Multiplica n por cuatro y mira si la desviación estándar se reduce aproximadamente a la mitad.",
+    "set.seed(77)\npendiente <- function(x, y) cov(x, y) / var(x)\nsimular <- function(n) {\n  b <- replicate(500, {\n    z <- rnorm(n)\n    x <- 0.5 * z + rnorm(n)\n    u <- rnorm(n)\n    c(A = pendiente(x, 1 + 3 * x + u),\n      B = pendiente(x, 1 + 3 * x + 2 * z + u))\n  })\n  c(n = n, media_A = mean(b[\"A\", ]), de_A = sd(b[\"A\", ]),\n    media_B = mean(b[\"B\", ]), de_B = sd(b[\"B\", ]))\n}\ntabla_consistencia <- t(vapply(c(40, 160, 640), simular, numeric(5)))\nprint(round(tabla_consistencia, 4))",
+    "Calcula de_A × √n, estima el n necesario para que la desviación estándar sea 0.01 y calcula el límite de la pendiente en B usando Cov(x,z) = 0.5 y Var(x) = 1.25. ¿Qué supuesto falla en B?",
+    "c_n <- tabla_consistencia[, \"de_A\"] * sqrt(tabla_consistencia[, \"n\"])\nprint(c_n)\nprint(ceiling((tail(c_n, 1) / 0.01)^2))\nprint(3 + 2 * 0.5 / 1.25)",
+    "Una media simulada cerca de 3 ilustra insesgamiento. La concentración alrededor de 3 conforme aumenta n ilustra consistencia. En B falla la exogeneidad porque el error contiene 2z. Las estimaciones se concentran alrededor de 3.8. Aumentar n reduce la dispersión alrededor de ese límite, pero no elimina el sesgo hacia el parámetro de interés."
   ],
   [
-    "Clase 9 · F parcial por SCR y R²",
-    25,
-    "Contrasta H₀: βexper = βtenure = 0. El modelo restringido conserva educ. Compara modelos anidados sobre las mismas filas. SCR es la suma de cuadrados residuales, denominada SSR en la cátedra.",
-    "restringido <- lm(log(wage) ~ educ, data = datos)\nstopifnot(identical(rownames(model.frame(restringido)), rownames(model.frame(completo))))\nq <- df.residual(restringido) - gl\nscr_r <- sum(resid(restringido)^2)\nscr_c <- sum(resid(completo)^2)\nF_scr <- ((scr_r - scr_c) / q) / (scr_c / gl)\nR2_r <- summary(restringido)$r.squared\nR2_c <- summary(completo)$r.squared\nF_r2 <- ((R2_c - R2_r) / q) / ((1 - R2_c) / gl)\np_F <- pf(F_scr, q, gl, lower.tail = FALSE)\nprint(c(SCR_r = scr_r, SCR_c = scr_c, F_scr = F_scr, F_r2 = F_r2, p = p_F))\nprint(anova(restringido, completo))",
-    "¿Basta con que baje la SCR para rechazar? Calcula el valor crítico al 5%.",
-    "F_critico <- qf(0.95, q, gl)\nprint(c(critico = F_critico, rechazo = F_scr > F_critico))\nstopifnot(isTRUE(all.equal(F_scr, F_r2)))",
-    "La reducción se pondera por el número de restricciones y se compara con la varianza residual del modelo completo."
-  ],
-  [
-    "Clase 9 · F global y relación con t",
-    10,
-    "El F global compara el modelo completo con uno que solo tiene intercepto. Su nula fija las tres pendientes en cero. Con una sola restricción, el F equivale al cuadrado del t bilateral.",
-    "solo_intercepto <- lm(log(wage) ~ 1, data = datos)\nprint(anova(solo_intercepto, completo))\nprint(summary(completo)$fstatistic)",
-    "Verifica F = t² para la hipótesis βeduc = 0.",
-    "sin_educ <- lm(log(wage) ~ exper + tenure, data = datos)\nF_uno <- anova(sin_educ, completo)$F[2]\nprint(c(F = F_uno, t_al_cuadrado = t_educ^2))\nstopifnot(isTRUE(all.equal(F_uno, t_educ^2)))",
-    "Un F para una restricción compara las dos colas del t. Para dos o más restricciones se evalúa la contribución conjunta."
-  ],
-  [
-    "Reto en parejas · Elegir la prueba",
-    15,
-    "Cada pareja entrega hipótesis, estadístico, grados de libertad, valor p y conclusión al 5%.",
-    "L <- c(exper = 1, tenure = -2)\n# Construye L'b y su varianza L' V L.",
-    "Contrasta βexper = 2βtenure y luego contrasta esa igualdad junto con βeduc = 0. ¿Por qué cambia el estadístico?",
-    "estimado <- sum(L * b[names(L)])\nse <- sqrt(drop(t(L) %*% V[names(L), names(L)] %*% L))\nt_reto <- estimado / se\np_t_reto <- 2 * pt(-abs(t_reto), gl)\nrestricciones <- lm(log(wage) ~ I(2 * exper + tenure), data = datos)\nresultado <- anova(restricciones, completo)\nprint(c(t = t_reto, gl_t = gl, p_t = p_t_reto))\nprint(resultado)\nprint(c(rechazo_t = p_t_reto < 0.05, rechazo_F = resultado[[\"Pr(>F)\"]][2] < 0.05))",
-    "La primera pregunta impone una restricción y usa t. La segunda impone dos y usa F. Bajo βexper = 2·βtenure, los términos se agrupan como βtenure·(2·exper + tenure). Bajo βeduc = 0 se omite educ."
+    "Normalidad asintótica y error tipo I",
+    7,
+    "La pendiente verdadera es 3 y H₀ es verdadera por construcción. Los errores son asimétricos e independientes de x. Compara la frecuencia de rechazos de cada prueba con su nivel nominal del 5%. En una prueba bilateral, reparte α entre ambas colas.",
+    "set.seed(78)\ntasas <- function(n, alpha = 0.05) {\n  t_sim <- replicate(1000, {\n    x <- rexp(n)\n    u <- rexp(n) - 1\n    y <- 1 + 3 * x + u\n    ajuste <- coef(summary(lm(y ~ x)))\n    (ajuste[\"x\", \"Estimate\"] - 3) / ajuste[\"x\", \"Std. Error\"]\n  })\n  crit_una <- qt(1 - alpha, n - 2)\n  crit_dos <- qt(1 - alpha / 2, n - 2)\n  c(n = n, izquierda = mean(t_sim < -crit_una),\n    derecha = mean(t_sim > crit_una),\n    bilateral = mean(abs(t_sim) > crit_dos))\n}\nprint(round(t(vapply(c(12, 60, 600), tasas, numeric(4))), 3))",
+    "Para n = 12, calcula los umbrales al 5% de una y dos colas. Explica qué significaría que la columna derecha superara 0.05 y qué esperamos cuando crece n.",
+    "alpha <- 0.05\ngl_sim <- 12 - 2\nprint(c(izquierda = qt(alpha, gl_sim), derecha = qt(1 - alpha, gl_sim),\n        bilateral_inferior = qt(alpha / 2, gl_sim),\n        bilateral_superior = qt(1 - alpha / 2, gl_sim)))",
+    "Si la derecha supera 0.05, en esa simulación se rechaza una nula verdadera más de lo previsto. Con errores normales y los demás supuestos clásicos, cada prueba tendría tamaño 5% y cada cola del test bilateral, 2.5%. Conforme crece n, bajo condiciones de regularidad, la distribución del estadístico se aproxima a la normal estándar. La falta de normalidad por sí sola no invalida automáticamente la inferencia asintótica. Los tests clásicos requieren sus demás supuestos, incluida homocedasticidad para usar los errores estándar usuales."
   ]
 ]

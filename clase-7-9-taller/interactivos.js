@@ -46,5 +46,5 @@ for (const figure of document.querySelectorAll('[data-test]')) {
     buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
   }
   buttons.forEach((button, i) => button.addEventListener('click', () => draw(i)));
-  draw(1);
+  draw(isF ? 0 : 2);
 }
