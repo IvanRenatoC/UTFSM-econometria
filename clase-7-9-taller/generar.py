@@ -40,9 +40,9 @@ def consistency_demo(code):
             for model, reference, mean, sd in (
                 ('Solo educación', reference_simple, mean_simple, sd_simple),
                 ('Educación y experiencia', reference_exper, mean_exper, sd_exper)))
-        precision = (f'La desviación del modelo simple es {number(sd_simple)}. Predice cuánto valdría la mitad antes de cuadruplicar n.'
+        precision = (f'La desviación del modelo simple es {number(sd_simple)}.'
                      if previous_sd is None else
-                     f'Al pasar de {n // 4} a {n} filas, la desviación del modelo simple baja de {number(previous_sd)} a {number(sd_simple)}. Si se redujera exactamente a la mitad, sería {number(previous_sd / 2)}.')
+                     f'Al pasar de {n // 4} a {n} filas, la desviación del modelo simple baja de {number(previous_sd)} a {number(sd_simple)}.')
         panels.append(f"""<div id="{panel}"{' hidden' if i else ''}>
 <h4>350 repeticiones con {n} filas por muestra</h4>
 <div style="overflow-x: auto"><table><caption>Pendiente de educación en USD por hora por año adicional</caption>
