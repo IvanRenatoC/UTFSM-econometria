@@ -8,7 +8,7 @@ activities = json.loads((root / 'actividades.json').read_text())
 results = json.loads((root / 'resultados.json').read_text())
 title = 'Preparación del Taller 1 · Inferencia en R'
 official = 'https://hizocar.github.io/econometria-usm/evaluaciones/taller1/'
-intro = 'En 30 minutos practicaremos cómo calcular e interpretar el test F, la consistencia y la normalidad asintótica. Después dispondrás de 60 minutos para el Taller 1 oficial. Los ejemplos usan datos simulados y R base. En Colab, utiliza el kernel R y ejecuta las celdas en orden.'
+intro = 'En 30 minutos practicaremos cómo calcular e interpretar el test F, la consistencia y la normalidad asintótica. Después dispondrás de 60 minutos para el Taller 1 oficial. Los ejemplos usan wage1, del libro de Wooldridge. Cargarás la base una sola vez y reutilizarás sus filas. En Colab, utiliza el kernel R y ejecuta las celdas en orden.'
 e = html.escape
 cells = []
 def cell(kind, source):
@@ -65,8 +65,8 @@ page = head + f'''<main id="inicio"><div class="hero"><h1>{title}</h1>
 <div class="downloads"><a href="clase-taller-7-9.ipynb" download>Descargar notebook R</a>
 <a href="https://colab.research.google.com/github/IvanRenatoC/UTFSM-econometria/blob/main/clase-7-9-taller/clase-taller-7-9.ipynb">Abrir en Colab</a></div>
 <h2>Niveles de significación del taller</h2>
-<div class="session-meta"><span><strong>10%</strong> · t individuales</span><span><strong>1%</strong> · F conjunto</span><span><strong>5%</strong> · nivel nominal de la simulación</span></div>
-<p>Rechaza H₀ cuando el valor p es menor que α. En la simulación, compara la frecuencia de rechazos falsos con el 5% nominal.</p>
+<div class="session-meta"><span><strong>10%</strong> · t individuales</span><span><strong>1%</strong> · F conjunto</span><span><strong>5%</strong> · nivel nominal del remuestreo</span></div>
+<p>Rechaza H₀ cuando el valor p es menor que α. En el remuestreo, compara la frecuencia de rechazos falsos con el 5% nominal.</p>
 <h2>Agenda e índice</h2><ol class="agenda">{''.join(agenda)}</ol>
 <p><a href="{official}">Abrir el Taller 1 oficial</a></p>
 </div><div class="content">{''.join(slides)}</div></main></div>
